@@ -177,7 +177,7 @@ button { cursor: pointer; transition: all 0.15s ease; }
   .income-row { grid-template-columns: 1fr; }
 }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>\n</head>
+</head>
 <body>
 <div class="app">
 <aside class="side">
@@ -196,7 +196,7 @@ button { cursor: pointer; transition: all 0.15s ease; }
 <main class="main">
 <header class="top">
   <div class="title"><h1 id="pageTitle">Financial Command Center</h1><p id="pageSub">Your money, connected.</p></div>
-  <div class="actions"><button class="btn hide-sm" id="importBtn">Import Sheet</button><input type="file" id="importFile" accept=".xlsx,.xls,.csv,.json" hidden><button class="btn hide-sm" id="exportBtn">Export</button><button class="btn primary" id="addBtn">+ Add transaction</button></div>
+  <div class="actions"><button class="btn hide-sm" id="exportBtn">Export</button><button class="btn primary" id="addBtn">+ Add transaction</button></div>
 </header>
 
 <section id="dashboard">
@@ -507,59 +507,6 @@ document.getElementById('txForm').onsubmit=e=>{
  m.budget=Math.max(0,(m.income||0)-(m.home||0)-(m.goal||0));
  save();e.target.reset();document.getElementById('modal').classList.remove('open');renderDashboard();renderBudget()
 };
-
-function importWorkbookFile(file){
- if(!window.XLSX){alert('Spreadsheet reader is still loading. Please try again in a moment.');return}
- const reader=new FileReader();
- reader.onload=e=>{
-  try{
-   const book=XLSX.read(e.target.result,{type:'array',cellDates:true});
-   const importedMonths=[],incomingTx=[],warnings=[];
-   const monthNames={jan:1,january:1,feb:2,february:2,mar:3,march:3,apr:4,april:4,may:5,jun:6,june:6,jul:7,july:7,aug:8,august:8,sep:9,september:9,oct:10,october:10,nov:11,november:11,dec:12,december:12};
-   const keyFromSheet=(name,ws)=>{
-    const title=String(ws['A1']?.v||'')+' '+String(ws['B1']?.v||'')+' '+name;
-    const m=title.match(/(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[^0-9]*(20\\d{2}|\\d{2})/i);
-    if(!m)return null;const mo=monthNames[m[1].toLowerCase()];const yr=m[2].length===2?'20'+m[2]:m[2];return mo?yr+'-'+String(mo).padStart(2,'0'):null;
-   };
-   book.SheetNames.forEach(name=>{
-    const ws=book.Sheets[name], key=keyFromSheet(name,ws);if(!key)return;
-    const cell=(a)=>ws[a]?.v??null;
-    if(String(cell('B42')||'').toLowerCase().trim()!=='date'||String(cell('C42')||'').toLowerCase().trim()!=='description')return;
-    const incomes=['Salary','Freelance','Business','Side Hustle','Trading','Others'].map((source,i)=>({source,amount:Number(cell('C'+(5+i))||0),notes:String(cell('D'+(5+i))||'')}));
-    const home=Number(cell('C15')||0);
-    const alloc={};
-    for(let r=22;r<=27;r++){const label=String(cell('B'+r)||'').trim();const pct=Number(cell('C'+r));if(label&&Number.isFinite(pct))alloc[label==='Debt/Savings'?'Debt / Savings':label]=pct;}
-    const monthTx=[];
-    const lastRow=ws['!ref']?Math.min(2000,XLSX.utils.decode_range(ws['!ref']).e.r+1):1013;
-    for(let r=43;r<=lastRow;r++){
-     const rawDate=cell('B'+r),desc=String(cell('C'+r)||'').trim(),rawCat=String(cell('D'+r)||'').trim(),amount=cell('E'+r),notes=String(cell('F'+r)||'');
-     if(!desc&&!rawCat&&!rawDate&&!amount)continue;
-     if(!desc||!rawDate||amount===null||amount===''||!Number.isFinite(Number(amount))){if(desc||amount!==null)warnings.push(name+' row '+r+': incomplete transaction skipped');continue}
-     let date=rawDate instanceof Date?rawDate.toISOString().slice(0,10):String(rawDate).slice(0,10);
-     if(/^\\d{1,2}\\/\\d{1,2}\\/\\d{4}$/.test(date)){const [a,b,y]=date.split('/');date=y+'-'+b.padStart(2,'0')+'-'+a.padStart(2,'0')}
-     if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))continue;
-     let category=rawCat;
-     if(/^debt(\\/savings)?$/i.test(category))category='Debt / Savings';
-     if(/^lap$/i.test(category))category='Goals';
-     monthTx.push({date,description:desc,category,amount:Number(amount),notes});
-    }
-    const month={key,label:new Date(key+'-01T00:00:00').toLocaleString('en-IN',{month:'short',year:'numeric'}),income:incomes.reduce((a,x)=>a+x.amount,0),home,goal:0,budget:0,alloc:{...defaultAlloc,...alloc},cat:{},source_total:0,incomes};
-    importedMonths.push(month);incomingTx.push(...monthTx);
-   });
-   if(!importedMonths.length){alert('No monthly tabs with the expected Date / Description / Category / Amount / Notes layout were found.');return}
-   const keys=new Set(importedMonths.map(m=>m.key));
-   const countBefore=state.transactions.length;
-   state.transactions=state.transactions.filter(t=>!keys.has(String(t.date||'').slice(0,7)));
-   state.transactions.push(...incomingTx);
-   importedMonths.forEach(m=>{m.budget=budgetPool(m);const old=state.monthly.find(x=>x.key===m.key);if(old){m.goal=old.goal||0;m.goalName=old.goalName||'MacBook Air M5';}const i=state.monthly.findIndex(x=>x.key===m.key);if(i>=0)state.monthly[i]=m;else state.monthly.push(m);syncMonthActuals(m)});
-   state.monthly.sort((a,b)=>a.key.localeCompare(b.key));save();renderDashboard();renderTx();renderBudget();renderInvestments();
-   alert('Import complete: '+importedMonths.length+' months and '+incomingTx.length+' transactions imported. Existing transactions for those months were replaced to prevent duplicates.'+(warnings.length?'\\n\\n'+warnings.length+' incomplete rows skipped. First examples: '+warnings.slice(0,5).join('; '):''));
-  }catch(err){console.error(err);alert('Could not import this workbook: '+err.message)}
- };
- reader.readAsArrayBuffer(file);
-}
-document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
-document.getElementById('importFile').onchange=e=>{const f=e.target.files?.[0];if(f)importWorkbookFile(f);e.target.value=''};
 document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='the-rich-routine-data.json';a.click()};
 window.onresize=()=>{if(!document.getElementById('dashboard').classList.contains('hidden'))renderDashboard()};
 renderDashboard();

@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Rich Routine — Smart Money Tracker</title>
+<meta name="description" content="The Rich Routine personal finance tracker — track, plan, save, invest and build wealth.">
+<style>
+:root {
+  --bg: #f8fafc;
+  --panel: #ffffff;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --green: #059669;
+  --green-soft: #ecfdf5;
+  --warn: #d97706;
+  --warn-soft: #fffbeb;
+  --red: #e11d48;
+  --red-soft: #fff1f2;
+  --indigo: #4f46e5;
+  --indigo-soft: #eef2ff;
+  --dark: #0f172a;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.03);
+  --r: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; transition: all 0.15s ease; }
+
+.app { display: flex; min-height: 100vh; }
+.side { width: 260px; background: #ffffff; border-right: 1px solid var(--line); padding: 24px 16px; position: fixed; inset: 0 auto 0 0; z-index: 30; display: flex; flex-direction: column; }
+.brand { font-weight: 800; font-size: 14px; letter-spacing: 0.05em; color: var(--ink); padding: 8px 12px 24px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.brand small { display: block; color: var(--muted); font-size: 11px; font-weight: 500; margin-top: 4px; }
+.nav { display: flex; flex-direction: column; gap: 4px; }
+.nav button { border: 0; background: transparent; text-align: left; padding: 10px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 500; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+.nav button:hover { background: #f1f5f9; color: var(--ink); }
+.nav button.active { background: var(--indigo-soft); color: var(--indigo); font-weight: 600; }
+
+.main { margin-left: 260px; width: calc(100% - 260px); padding: 32px 40px 80px; max-width: 1440px; }
+.top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+.title h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.title p { margin-top: 4px; font-size: 13px; color: var(--muted); }
+.actions { display: flex; gap: 10px; }
+.btn { border: 1px solid var(--line); background: #fff; padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; box-shadow: var(--shadow-sm); display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { background: #f8fafc; border-color: var(--line-strong); }
+.btn.primary { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+.btn.primary:hover { background: #4338ca; }
+
+.grid { display: grid; gap: 18px; }
+.cards { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.card, .section { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow-sm); }
+.card { padding: 20px; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.card:hover { box-shadow: var(--shadow-md); }
+.eyebrow { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.metric { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); margin-top: 6px; }
+.delta { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+.section { padding: 24px; margin-bottom: 20px; }
+.section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.section h2 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+.periods { display: flex; background: #f1f5f9; padding: 3px; border-radius: 10px; gap: 2px; }
+.periods button { border: 0; background: transparent; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.periods button.active { background: #fff; color: var(--ink); font-weight: 600; box-shadow: var(--shadow-sm); }
+
+.filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.filters select, .filters input { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+.chartwrap { height: 310px; position: relative; }
+.chartwrap canvas { width: 100%; height: 100%; }
+.two { grid-template-columns: 1.55fr 1fr; }
+.three { grid-template-columns: repeat(3, 1fr); }
+
+.hero { background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%); color: var(--ink); border: 1px solid #bbf7d0; padding: 28px; border-radius: var(--r); display: flex; justify-content: space-between; gap: 24px; box-shadow: var(--shadow-sm); }
+.hero .big { font-size: 32px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; margin-top: 4px; color: #065f46; }
+.hero p { color: var(--muted); font-size: 13.5px; max-width: 580px; margin-top: 8px; }
+.mini { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.mini div { border: 1px solid #bbf7d0; padding: 6px 12px; border-radius: 8px; font-size: 12px; color: #047857; background: #ffffff; font-weight: 500; }
+
+.chart-legend { display: flex; gap: 14px; flex-wrap: wrap; margin: 0 0 10px; color: var(--muted); font-size: 11px; }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+.chart-note { font-size: 11.5px; color: var(--muted); margin-top: 10px; line-height: 1.4; }
+.catbar { display: grid; grid-template-columns: 120px 1fr 90px; gap: 12px; align-items: center; margin: 12px 0; font-size: 13px; }
+.bar { height: 8px; background: #f1f5f9; border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--indigo); border-radius: 99px; }
+
+/* Monthly Planner System */
+.planner-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 20px; }
+.planner-card { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 22px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 14px; }
+.planner-head { display: flex; justify-content: space-between; align-items: flex-start; }
+.planner-head h3 { font-size: 15px; font-weight: 700; color: var(--ink); }
+.planner-kicker { font-size: 12px; color: var(--muted); margin-top: 2px; max-width: 460px; }
+.small-action { border: 1px dashed var(--line-strong); background: #f8fafc; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--ink); }
+.small-action:hover { background: #f1f5f9; border-color: var(--muted); }
+
+.month-picker { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.month-picker select, .month-picker input { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 500; }
+
+.income-row { display: grid; grid-template-columns: 1.2fr 1fr 1.5fr 36px; gap: 10px; align-items: flex-end; margin-bottom: 12px; background: #f8fafc; padding: 12px; border-radius: 10px; border: 1px solid var(--line); }
+.income-row label, .goal-row label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; display: flex; flex-direction: column; gap: 4px; }
+.income-row input, .income-row select, .goal-row input, .goal-row select { width: 100%; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+.goal-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 10px; }
+.delete-btn { width: 32px; height: 32px; border: 0; background: var(--red-soft); color: var(--red); border-radius: 8px; font-size: 16px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+.delete-btn:hover { background: var(--red); color: #fff; }
+
+.planner-total { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px dashed var(--line); font-size: 14px; font-weight: 600; }
+.planner-total strong { font-size: 20px; color: var(--green); }
+.planner-balance { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+.balance-box { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.balance-box strong { display: block; font-size: 18px; font-weight: 700; color: var(--ink); margin-top: 4px; }
+.allocation-note { font-size: 11.5px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+
+/* Tables */
+.table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.table th { background: #f8fafc; padding: 10px 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); text-align: left; }
+.table td { padding: 12px; border-bottom: 1px solid var(--line); font-size: 13px; vertical-align: middle; }
+.table th.right, .table td.right { text-align: right; }
+.pct-input { width: 60px; border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; font-weight: 600; text-align: center; }
+
+/* Progress meters & status */
+.util-meter { height: 6px; background: #e2e8f0; border-radius: 99px; margin-top: 6px; overflow: hidden; }
+.util-meter i { display: block; height: 100%; border-radius: 99px; }
+.util-meter.ok i { background: var(--green); }
+.util-meter.watch i { background: var(--warn); }
+.util-meter.over i { background: var(--red); }
+.alarm { padding: 3px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; display: inline-block; }
+.alarm.ok { background: var(--green-soft); color: var(--green); }
+.alarm.watch { background: var(--warn-soft); color: var(--warn); }
+.alarm.over { background: var(--red-soft); color: var(--red); }
+.pill { display: inline-flex; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #f1f5f9; color: var(--muted); }
+.pill.green { background: var(--green-soft); color: var(--green); }
+.pill.red { background: var(--red-soft); color: var(--red); }
+.row-over { background: #fff5f5; }
+.row-watch { background: #fffdf5; }
+
+/* Goals & Portfolio */
+.goal-progress { height: 8px; background: #f1f5f9; border-radius: 99px; overflow: hidden; }
+.goal-progress i { display: block; height: 100%; background: var(--green); border-radius: 99px; }
+.invest-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
+.invest-card { border: 1px solid var(--line); border-radius: 12px; padding: 18px; background: #fff; box-shadow: var(--shadow-sm); }
+.invest-card .amount { font-size: 22px; font-weight: 700; margin-top: 6px; color: var(--ink); }
+
+/* Modals & Helpers */
+.modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 100; }
+.modal.open { display: flex; }
+.modalbox { background: #fff; border-radius: 16px; width: min(520px, 94vw); padding: 24px; box-shadow: var(--shadow-lg); }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+.form input, .form select { width: 100%; margin-top: 5px; border: 1px solid var(--line); padding: 9px 12px; border-radius: 8px; font-size: 13px; }
+.form .full { grid-column: 1/-1; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+.empty { padding: 30px; text-align: center; color: var(--muted); font-size: 13px; }
+.notice { background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1; padding: 12px 16px; border-radius: 10px; font-size: 12.5px; margin-bottom: 16px; }
+.planner-message { font-size: 12px; font-weight: 600; margin-top: 8px; color: var(--green); }
+.planner-message.error { color: var(--red); }
+.hidden { display: none !important; }
+
+@media(max-width: 1024px) {
+  .planner-grid, .two { grid-template-columns: 1fr; }
+  .cards { grid-template-columns: repeat(3, 1fr); }
+  .invest-grid { grid-template-columns: repeat(2, 1fr); }
+  .side { width: 72px; padding: 16px 8px; }
+  .brand { font-size: 0; border: 0; text-align: center; }
+  .brand:after { content: "TRR"; font-size: 15px; font-weight: 800; }
+  .brand small, .nav button span { display: none; }
+  .main { margin-left: 72px; width: calc(100% - 72px); padding: 20px; }
+}
+
+@media(max-width: 640px) {
+  .cards, .three, .planner-balance, .invest-grid, .goal-row { grid-template-columns: 1fr; }
+  .hero { flex-direction: column; }
+  .income-row { grid-template-columns: 1fr; }
+}
+
+/* ===== Visual refinement layer: presentation only ===== */
+:root{
+ --bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#667085;--line:#e5e9f0;--line-strong:#cbd3df;
+ --green:#059669;--green-soft:#e8f7f0;--warn:#b7791f;--warn-soft:#fff6df;--red:#d9485f;--red-soft:#fff0f2;
+ --indigo:#4f46e5;--indigo-soft:#eef0ff;--shadow-sm:0 2px 8px rgba(16,24,40,.045);
+ --shadow-md:0 8px 22px rgba(16,24,40,.075);--shadow-lg:0 18px 48px rgba(16,24,40,.16);--r:16px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-size:14px;line-height:1.55}
+.side{background:var(--panel);border-right:1px solid var(--line);padding:26px 16px;box-shadow:2px 0 16px rgba(16,24,40,.025)}
+.brand{font-size:13px;letter-spacing:.075em;padding:10px 12px 22px;margin-bottom:20px}
+.nav{gap:6px}
+.nav button{min-height:42px;padding:10px 13px;border-radius:10px;font-size:13px;transition:background .18s ease,color .18s ease,transform .18s ease}
+.nav button:hover{background:var(--bg);transform:translateX(2px)}
+.nav button.active{background:var(--indigo-soft);color:var(--indigo)}
+.main{padding:30px clamp(20px,3vw,44px) 76px;max-width:1600px}
+.top{position:sticky;top:0;z-index:20;margin:-30px calc(clamp(20px,3vw,44px) * -1) 28px;padding:18px clamp(20px,3vw,44px);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
+.title h1{font-size:clamp(21px,2vw,26px);letter-spacing:-.035em}
+.title p{font-size:13px}
+.actions{align-items:center;flex-wrap:wrap}
+.btn{min-height:39px;padding:9px 15px;border-radius:10px;background:var(--panel);color:var(--ink);border-color:var(--line);font-size:12.5px}
+.grid{gap:16px}
+.cards{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.card,.section,.planner-card,.invest-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm)}
+.card{padding:20px 21px}
+.metric{font-size:clamp(22px,2.2vw,28px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.section{padding:clamp(18px,2vw,26px);margin-bottom:20px}
+.section-head{gap:16px;flex-wrap:wrap}
+.section h2{font-size:16px;letter-spacing:-.02em}
+.hero{padding:clamp(22px,3vw,34px);border-radius:18px;box-shadow:var(--shadow-sm)}
+.hero .big{font-size:clamp(28px,3vw,38px);line-height:1.12}
+.hero p{line-height:1.65}
+.mini div{border-radius:999px;padding:6px 12px}
+.periods{flex-wrap:wrap;max-width:100%;background:var(--bg)}
+.periods button{white-space:nowrap}
+.chartwrap{min-height:260px}
+.catbar{grid-template-columns:minmax(95px,130px) minmax(70px,1fr) minmax(76px,auto);gap:12px;font-variant-numeric:tabular-nums}
+.planner-grid{gap:18px;align-items:start}
+.planner-card{padding:clamp(16px,2vw,24px);gap:16px;min-width:0}
+.planner-head{gap:12px;align-items:center}
+.planner-head h3{font-size:15px;letter-spacing:-.01em}
+.month-picker{padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.income-row{grid-template-columns:minmax(120px,1.1fr) minmax(110px,.9fr) minmax(150px,1.35fr) 36px;gap:10px;padding:13px;margin-bottom:10px}
+.income-row label,.goal-row label,.form label{letter-spacing:.045em;line-height:1.4}
+input,select,textarea{min-width:0;max-width:100%;font-variant-numeric:tabular-nums}
+input:not([type=checkbox]):not([type=radio]),select,textarea{min-height:38px;border:1px solid var(--line-strong);border-radius:9px;background:var(--panel);color:var(--ink);padding:9px 11px;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--indigo)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--indigo) 14%,transparent)}
+.goal-row{align-items:end}
+.planner-total{gap:14px;flex-wrap:wrap}
+.planner-total strong,.balance-box strong,.invest-card .amount{font-variant-numeric:tabular-nums}
+.planner-balance{align-items:stretch}
+.balance-box{background:var(--bg);padding:14px}
+.balance-box strong{font-size:clamp(16px,1.5vw,20px);overflow-wrap:anywhere}
+.table-wrap,.table-responsive{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.table{min-width:640px}
+.table th{background:var(--bg);white-space:nowrap;letter-spacing:.055em}
+.table td,.table th{padding:12px 14px}
+.table td{font-variant-numeric:tabular-nums}
+.table tr:last-child td{border-bottom:0}
+.pct-input{min-height:34px!important;width:72px!important;padding:6px 8px!important}
+.invest-grid{gap:14px}
+.invest-card{padding:18px}
+.modalbox{background:var(--panel);color:var(--ink);border:1px solid var(--line);max-height:90vh;overflow:auto}
+.form{align-items:start;gap:14px}
+.form label{display:block;min-width:0}
+.form input,.form select{display:block}
+.delete-btn{flex:0 0 32px}
+button:focus-visible{outline:3px solid color-mix(in srgb,var(--indigo) 45%,transparent);outline-offset:2px}
+:where(.section,.planner-card,.card,.invest-card){min-width:0}
+.right{text-align:right;font-variant-numeric:tabular-nums}
+.money,.amount,.metric{font-variant-numeric:tabular-nums}
+.theme-toggle{min-width:100px;justify-content:center}
+body.dark{
+ color-scheme:dark;
+ --bg:#0b1120;--panel:#121b2c;--ink:#e7edf7;--muted:#9aa9bf;--line:#26344a;--line-strong:#3a4b64;
+ --green:#34d399;--green-soft:#12382f;--warn:#f5c66a;--warn-soft:#3a2e18;--red:#fb7185;--red-soft:#3d202b;
+ --indigo:#a5b4fc;--indigo-soft:#242d50;--shadow-sm:0 2px 10px rgba(0,0,0,.18);--shadow-md:0 8px 24px rgba(0,0,0,.24);--shadow-lg:0 18px 48px rgba(0,0,0,.4);
+}
+body.dark .side,body.dark .top,body.dark .card,body.dark .section,body.dark .planner-card,body.dark .invest-card,body.dark .modalbox{background:var(--panel);color:var(--ink);border-color:var(--line)}
+body.dark .top{background:color-mix(in srgb,var(--bg) 88%,transparent)}
+body.dark .nav button:hover,body.dark .small-action,body.dark .income-row,body.dark .balance-box,body.dark .month-picker,body.dark .table th,body.dark .periods,body.dark .bar{background:#1a263a;color:var(--ink);border-color:var(--line)}
+body.dark .nav button.active{background:var(--indigo-soft);color:#c7d2fe}
+body.dark .btn,body.dark .filters select,body.dark .filters input,body.dark .month-picker select,body.dark .month-picker input,body.dark .income-row input,body.dark .income-row select,body.dark .goal-row input,body.dark .goal-row select,body.dark .form input,body.dark .form select,body.dark input:not([type=checkbox]):not([type=radio]),body.dark select,body.dark textarea{background:#0f192a;color:var(--ink);border-color:var(--line-strong)}
+body.dark .btn.primary{background:#5558d9;color:white;border-color:#5558d9}
+body.dark .hero{background:linear-gradient(135deg,#122b2a 0%,#172437 100%);border-color:#24594b;color:var(--ink)}
+body.dark .hero .big{color:#8ee3c0}
+body.dark .mini div{background:#142d2a;border-color:#24594b;color:#9ce8ca}
+body.dark .pill{background:#243247;color:#c5d0e0}
+body.dark .row-over{background:#321f2a}body.dark .row-watch{background:#302a1b}
+body.dark .alarm.ok{background:var(--green-soft);color:var(--green)}
+body.dark .alarm.watch{background:var(--warn-soft);color:var(--warn)}
+body.dark .alarm.over{background:var(--red-soft);color:var(--red)}
+body.dark .notice{background:#132b40;border-color:#24506c;color:#a8dcff}
+body.dark .delete-btn{background:var(--red-soft);color:var(--red)}
+body.dark .chart-dot{filter:saturate(.85)}
+@media(max-width:1100px){
+ .main{padding-left:22px;padding-right:22px}
+ .top{margin-left:-22px;margin-right:-22px;padding-left:22px;padding-right:22px}
+ .planner-grid{grid-template-columns:1fr}
+ .invest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .side{width:62px;padding:14px 6px}
+ .brand{padding:8px 2px 18px}
+ .brand:after{content:"TRR";font-size:14px}
+ .brand small,.nav button span{display:none}
+ .nav button{justify-content:center;padding:11px 4px;font-size:15px}
+ .main{margin-left:62px;width:calc(100% - 62px);padding:16px 14px 54px}
+ .top{position:relative;top:auto;margin:-16px -14px 20px;padding:14px;background:var(--bg);align-items:flex-start;gap:10px}
+ .title h1{font-size:19px}
+ .title p{font-size:11px}
+ .actions{gap:6px}
+ .btn{padding:8px 10px;min-height:36px;font-size:11px}
+ .theme-toggle{min-width:0}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .section{padding:16px}
+ .section-head{align-items:flex-start}
+ .periods{width:100%}
+ .periods button{padding:6px 8px;font-size:11px}
+ .income-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .income-row label:nth-child(3){grid-column:1/-1}
+ .income-row .delete-btn{grid-column:2;justify-self:end}
+ .goal-row,.planner-balance{grid-template-columns:1fr}
+ .catbar{grid-template-columns:88px minmax(45px,1fr) 76px;font-size:11px;gap:7px}
+ .chartwrap{height:250px;min-height:220px}
+}
+@media(max-width:420px){
+ .cards,.invest-grid{grid-template-columns:1fr}
+ .hero .big{font-size:27px}
+ .top{flex-wrap:wrap}
+ .title{max-width:100%}
+ .actions{width:100%;justify-content:flex-end}
+ .income-row{grid-template-columns:1fr}
+ .income-row label:nth-child(3),.income-row .delete-btn{grid-column:auto}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="brand">THE RICH ROUTINE<small>Smart Money Planner</small></div>
+  <nav class="nav">
+    <button class="active" data-view="dashboard">◉ <span>Dashboard</span></button>
+    <button data-view="transactions">↔ <span>Transactions</span></button>
+    <button data-view="budget">▤ <span>Monthly Planner</span></button>
+    <button data-view="goals">◎ <span>Goals</span></button>
+    <button data-view="investments">↗ <span>Investments</span></button>
+    <button data-view="networth">◆ <span>Net Worth</span></button>
+    <button data-view="fire">∞ <span>FIRE</span></button>
+    <button data-view="wealth">◇ <span>Wealth Journey</span></button>
+  </nav>
+</aside>
+<main class="main">
+<header class="top">
+  <div class="title"><h1 id="pageTitle">Financial Command Center</h1><p id="pageSub">Your money, connected.</p></div>
+  <div class="actions"><button class="btn theme-toggle" id="themeToggle" type="button" aria-label="Switch colour theme">☾ Dark mode</button><button class="btn hide-sm" id="exportBtn">Export</button><button class="btn primary" id="addBtn">+ Add transaction</button></div>
+</header>
+
+<section id="dashboard">
+  <div class="hero">
+    <div><div class="eyebrow">THE RICH ROUTINE</div><div class="big">Track the Money.<br>Build the Wealth.</div><p>Your historical financial picture is seeded from the monthly planner data currently provided. New entries flow into the same dataset and update the views automatically.</p><div class="mini"><div>Historical: Aug 2025–Aug 2026 · New months can be added</div><div>Live tracking enabled</div></div></div>
+  </div><br>
+  <div class="grid cards" id="metrics"></div><br>
+  <div class="section">
+    <div class="section-head"><div><h2>Monthly spending by category</h2><div class="eyebrow">Choose any reporting period</div></div>
+      <div class="periods" id="periods">
+        <button data-p="month">Last month</button><button data-p="3">3 months</button><button data-p="6">6 months</button><button data-p="fy">Financial year</button><button data-p="all" class="active">All history</button><button data-p="custom">Custom</button>
+      </div>
+    </div>
+    <div class="filters" id="customFilters" style="display:none;margin-bottom:14px"><input type="month" id="fromMonth"><input type="month" id="toMonth"><button class="btn" id="applyCustom">Apply</button></div>
+    <div class="chart-legend">
+        <span><i class="chart-dot" style="background:#8fbd98"></i>Budgeted</span>
+        <span><i class="chart-dot" style="background:#e27b73"></i>Actual spent</span>
+        <span><i class="chart-dot" style="background:#d6a95c"></i>Remaining / variance</span>
+      </div>
+      <div class="chartwrap" style="height:330px"><canvas id="spendChart"></canvas></div>
+      <div class="chart-note">Budget = the automatic allocation from the selected period's remaining income. Actual = imported/recorded transactions. Goals are kept separate.</div>
+  </div><br>
+  <div class="grid two">
+    <div class="section"><div class="section-head"><h2>Category mix</h2><span class="eyebrow" id="rangeLabel">All history</span></div><div id="catMix"></div></div>
+    <div class="section"><div class="section-head"><h2>Monthly money flow</h2><span class="eyebrow">Income vs outflow</span></div><div class="chartwrap" style="height:260px"><canvas id="flowChart"></canvas></div></div>
+  </div><br>
+  <div class="grid two">
+    <div class="section"><div class="section-head"><h2>Recent activity</h2><button class="btn" onclick="showView('transactions')">View all</button></div><div id="recent"></div></div>
+    <div class="section"><h2>Financial direction</h2><div id="direction"></div></div>
+  </div>
+</section>
+
+<section id="transactions" class="hidden">
+ <div class="section"><div class="section-head"><h2>Transactions</h2><div class="filters"><input id="searchTx" placeholder="Search"><select id="catTx"><option value="">All categories</option><option>Essentials</option><option>Lifestyle</option><option>Investments</option><option>Debt / Savings</option><option>Donation</option><option>Goals</option><option>Income</option><option>Transfer</option></select></div></div><div style="overflow:auto"><table class="table"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="right">Amount</th><th>Notes</th><th></th></tr></thead><tbody id="txBody"></tbody></table></div></div>
+</section>
+
+<section id="budget" class="hidden"><div class="hero"><div><div class="eyebrow">MAIN BUDGET ENGINE</div><h2 style="font-size:22px;margin-top:4px;">Monthly Planner</h2><p>Set up the month once. Add salary and every other income source, record Family/Parents and specific goal money, then let the remaining income drive the monthly budget.</p></div><div class="month-picker"><select id="budgetMonth"></select><input id="newMonthInput" type="month"><button class="btn primary" id="newMonthBtn" type="button">+ New month</button><button class="btn" id="saveMonthBtn" type="button">Save month</button><button class="btn" id="deleteMonthBtn" type="button">Delete month</button></div></div><div id="plannerMessage" class="planner-message" role="status" aria-live="polite"></div><br><div class="notice"><b>Editable every month:</b> choose an existing month or create a new month, then enter income, Family/Parents, goal money and allocation percentages. This page is the <b>source of truth for monthly budget allocation</b>. Income can be added on the 1st and again mid-month. Every change recalculates the remaining budget and the Budget vs Actual status.</div><div class="planner-grid"><div class="planner-card"><div class="planner-head"><div><h3>🔷 1. Income Sources</h3><div class="planner-kicker">Select a source, enter the INR amount and add an optional note. Add another row whenever a new income source arrives.</div></div><button class="small-action" id="addIncomeRow" type="button">+ Add income</button></div><div id="incomeRows" style="margin-top:12px"></div><div class="planner-total"><span>Total Income</span><strong id="setupIncomeTotal">₹0</strong></div></div><div class="planner-card"><div class="planner-head"><div><h3>🏠 2. Fixed Expense + Goal Money</h3><div class="planner-kicker">Home/Family and specific goal money are committed first. Only the remainder is allocated to monthly categories.</div></div></div><div class="goal-row" style="border-bottom:0"><label>Home / Family (Fixed Spend)<input id="homeInput" type="number" min="0" step="1" placeholder="0"></label><label>Goal Contribution This Month<input id="goalInput" type="number" min="0" step="1" placeholder="0"></label><label>Goal Category<select id="goalCategoryInput"><option>MacBook Air M5</option><option>Bike</option><option>Travel</option><option>Education</option><option>Business</option><option>Investment</option><option>Debt Clearance</option><option>Custom Goal</option></select></label><div></div></div><div id="customGoalFields" class="goal-row" style="display:none;border-bottom:0"><label>Custom Goal Name<input id="customGoalNameInput" placeholder="e.g. Wedding, Camera, Home Down Payment"></label><label>Goal Target Amount (₹)<input id="customGoalTargetInput" type="number" min="0" step="1" placeholder="Optional"></label><div></div><div></div></div><label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;margin-top:12px">Goal Notes<input id="goalNotesInput" placeholder="e.g. planned purchase / target reason" style="width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:8px 10px"></label><div class="planner-balance"><div class="balance-box"><span class="eyebrow">Total income</span><strong id="plannerIncome">₹0</strong></div><div class="balance-box"><span class="eyebrow">Family + goals</span><strong id="plannerCommitted">₹0</strong></div><div class="balance-box"><span class="eyebrow">Remaining for budget</span><strong id="remainingIncome">₹0</strong></div></div><div class="allocation-note">Formula: Total Income − Home/Family − Specific Goal = Remaining Income for budget allocation.</div></div><div class="planner-card"><div class="planner-head"><div><h3>💸 3. Budget Allocation from Remaining Income</h3><div class="planner-kicker">Edit the percentage allocation. Budgeted ₹ is calculated automatically from the remaining income. Actual spending comes directly from transactions.</div></div><div style="display:flex;gap:8px;align-items:center"><button class="small-action" id="resetAllocBtn" type="button">Reset 14/10/59/15/2</button><span class="pill green" id="allocationTotal">100%</span></div></div><div style="overflow:auto;margin-top:12px"><table class="table setup-table"><thead><tr><th>Category</th><th>% Allocation</th><th>Budgeted ₹</th><th>Spent Amount</th><th>Spent On</th></tr></thead><tbody id="allocationBody"></tbody><tfoot><tr><th>TOTAL</th><th id="allocPctFoot">100%</th><th id="allocBudgetFoot">₹0</th><th id="allocSpentFoot">₹0</th><th></th></tr></table></div><div class="allocation-note">Default allocation: Essentials 14% · Lifestyle 10% · Investments 59% · Debt/Savings 15% · Donation 2%.</div></div><div class="planner-card"><div class="planner-head"><div><h3>📊 4. Budget vs Actual Summary</h3><div class="planner-kicker">Green = within plan · Amber = nearing limit · Red = overspent.</div></div><span class="pill green" id="budgetHealthPill">On track</span></div><div style="overflow:auto;margin-top:12px"><table class="table"><thead><tr><th>Category</th><th>Budgeted ₹</th><th>Actual Spent ₹ (auto)</th><th>Remaining ₹</th><th>Status</th></tr></thead><tbody id="summaryBody"></tbody><tfoot><tr><th>TOTAL</th><th id="sumBudget">₹0</th><th id="sumActual">₹0</th><th id="sumRemain">₹0</th><th id="sumStatus"></th></tr></tfoot></table></div></div></div></section>
+
+<section id="goals" class="hidden"><div class="section"><div class="section-head"><div><h2>Goals</h2><div class="eyebrow">Your overall goal tracker</div></div><span class="pill green">Linked to Monthly Planner</span></div><p class="delta">Every goal contribution entered in Monthly Planner is grouped here by goal. Completed goals can be marked complete and then disappear from the active dashboard view while remaining in history.</p><div id="goalsGrid" class="grid three" style="margin-top:16px"></div></div><br><div class="section"><div class="section-head"><div><h2>Goal Tracking Logic</h2><div class="eyebrow">One connected flow</div></div></div><div class="grid three"><div><div class="eyebrow">1 · Planned</div><div class="metric" style="font-size:20px">Goal contribution</div><p class="delta">Set the amount for the selected month.</p></div><div><div class="eyebrow">2 · Accumulated</div><div class="metric" style="font-size:20px">Overall progress</div><p class="delta">Monthly contributions are added to the goal's running balance.</p></div><div><div class="eyebrow">3 · Achieved</div><div class="metric" style="font-size:20px">Goal completed ✓</div><p class="delta">Completed goals remain in history rather than cluttering the active dashboard.</p></div></div></div></section>
+
+<section id="investments" class="hidden">
+  <div class="section">
+    <div class="section-head"><div><h2>Investment Portfolio</h2><div class="eyebrow">Tracked contributions from the supplied monthly records</div></div><span class="pill green">₹19,232 tracked</span></div>
+    <div class="invest-grid">
+      <div class="invest-card"><div class="eyebrow">Mutual Funds / SIP</div><div class="amount">₹12,000</div><div class="delta">Includes known Nippon India Small Cap + other SIP / MF entries</div></div>
+      <div class="invest-card"><div class="eyebrow">Nippon India Small Cap</div><div class="amount">₹1,000</div><div class="delta">Known amount explicitly identified in the records</div></div>
+      <div class="invest-card"><div class="eyebrow">Gold ETF</div><div class="amount">₹3,600</div><div class="delta">Tracked Gold ETF contributions</div></div>
+      <div class="invest-card"><div class="eyebrow">Aura Gold</div><div class="amount">₹3,632</div><div class="delta">Tracked Aura Gold contributions</div></div>
+    </div>
+    <p class="chart-note">Tracked investment contributions total ₹19,232. Term insurance contributions of ₹6,820 are kept outside the investment portfolio because insurance is protection, not an investment asset.</p>
+  </div><br>
+  <div class="grid two">
+    <div class="section"><h2>What is tracked</h2><div class="catbar"><span>Mutual Funds</span><div class="bar"><i style="width:100%"></i></div><strong>₹12,000</strong></div><div class="catbar"><span>Gold ETF</span><div class="bar"><i style="width:30%"></i></div><strong>₹3,600</strong></div><div class="catbar"><span>Aura Gold</span><div class="bar"><i style="width:30.3%"></i></div><strong>₹3,632</strong></div></div>
+    <div class="section"><h2>Portfolio data policy</h2><p class="delta">The tracker records contributions from your supplied spend sheets. It does not invent current market value, returns, units or CAGR when those figures were not provided.</p><p class="delta">Future investment entries can be added transaction-by-transaction and will update the portfolio contribution totals.</p></div>
+  </div>
+</section>
+
+<section id="networth" class="hidden"><div class="section"><h2>Net worth</h2><p class="delta">Assets minus liabilities. Add account balances, investments, property, vehicles, loans and cards as the product evolves.</p><br><div class="grid three"><div class="card"><div class="eyebrow">Assets</div><div class="metric">₹—</div><div class="delta">Enter current values</div></div><div class="card"><div class="eyebrow">Liabilities</div><div class="metric">₹—</div><div class="delta">Enter debts</div></div><div class="card"><div class="eyebrow">Net worth</div><div class="metric">₹—</div><div class="delta">Automatically calculated</div></div></div></div></section>
+
+<section id="fire" class="hidden"><div class="section"><h2>FIRE planner</h2><p class="delta">Illustrative default: ₹4L/month desired lifestyle and a 4% withdrawal assumption.</p><br><div class="grid three"><div class="card"><div class="eyebrow">Lifestyle</div><div class="metric">₹4L / mo</div></div><div class="card"><div class="eyebrow">Illustrative corpus</div><div class="metric">₹12Cr</div></div><div class="card"><div class="eyebrow">Status</div><div class="metric">Plan it</div></div></div><p class="chart-note" style="margin-top:16px;">Financial projections are estimates based on assumptions and historical information. Actual results will vary. This tracker is not financial advice.</p></div></section>
+
+<section id="wealth" class="hidden"><div class="section"><h2>Wealth Journey</h2><p class="delta">FIRE and Dream Wealth remain separate concepts.</p><br><div class="grid three"><div class="card"><div class="eyebrow">Dream Wealth floor</div><div class="metric">₹50Cr</div></div><div class="card"><div class="eyebrow">Midpoint target</div><div class="metric">₹65Cr</div></div><div class="card"><div class="eyebrow">Upper milestone</div><div class="metric">₹80Cr</div></div></div><br><div class="hero"><div><div class="big" style="font-size:22px">₹1Cr → ₹5Cr → ₹10Cr → FIRE → ₹25Cr → ₹50Cr → ₹65Cr → ₹80Cr</div><p>Targets and milestones, not guaranteed outcomes.</p></div></div></div></section>
+</main></div>
+
+<div class="modal" id="modal"><div class="modalbox"><div class="section-head"><h2>Add transaction</h2><button class="btn" id="closeModal">Close</button></div>
+<form class="form" id="txForm">
+<label>Date<input required type="date" name="date"></label><label>Amount (₹)<input required type="number" min="0" step="1" name="amount"></label>
+<label>Description<input required name="desc"></label><label>Category<select name="cat"><option>Essentials</option><option>Lifestyle</option><option>Investments</option><option>Debt / Savings</option><option>Donation</option><option>Goals</option><option>Income</option><option>Transfer</option></select></label>
+<label class="full">Notes<input name="notes"></label><div class="full"><button class="btn primary" type="submit" style="width:100%;justify-content:center;margin-top:8px">Save transaction</button></div>
+</form></div></div>
+
+<script>
+const SEED={"monthly":[{"key":"2025-08","label":"Aug 2025","income":27232,"home":20000,"budget":7232,"cat":{"Essentials":3141,"Lifestyle":1298,"Investments":1000,"Debt / Savings":2400,"Donation":100},"source_total":7939,"goal":0,"goalName":"MacBook Air M5","goalReferenceTotal":145000,"goalReferenceNote":"MacBook Air M5: ₹76,500 currently saved; ₹68,500 remaining; target ₹1,45,000.","alloc":{"Essentials":0.14,"Lifestyle":0.1,"Investments":0.59,"Debt / Savings":0.15,"Donation":0.02},"incomes":[{"source":"Salary","amount":27232,"notes":"Historical imported income"}]},{"key":"2025-09","label":"Sep 2025","income":26930,"home":22000,"budget":4930,"cat":{"Essentials":2715,"Lifestyle":840,"Investments":1000,"Debt / Savings":0,"Donation":500},"source_total":5055,"goal":0,"goalName":"MacBook Air M5","goalReferenceTotal":145000,"goalReferenceNote":"MacBook Air M5: ₹76,500 currently saved; ₹68,500 remaining; target ₹1,45,000.","alloc":{"Essentials":0.14,"Lifestyle":0.1,"Investments":0.59,"Debt / Savings":0.15,"Donation":0.02},"incomes":[{"source":"Salary","amount":26930,"notes":"Historical imported income"}]},{"key":"2025-10","label":"Oct 2025","income":27230,"home":23000,"budget":4230,"cat":{"Essentials":2480,"Lifestyle":1629,"Investments":1100,"Debt / Savings":0,"Donation":0},"source_total":5209,"goal":0,"goalName":"MacBook Air M5","goalReferenceTotal":145000,"goalReferenceNote":"MacBook Air M5: ₹76,500 currently saved; ₹68,500 remaining; target ₹1,45,000.","alloc":{"Essentials":0.14,"Lifestyle":0.1,"Investments":0.59,"Debt / Savings":0.15,"Donation":0.02},"incomes":[{"source":"Salary","amount":27230,"notes":"Historical imported income"}]},{"key":"2025-11","label":"Nov 2025","income":32230,"home":26000,"budget":6230,"cat":{"Essentials":2321,"Lifestyle":1816,"Investments":1200,"Debt / Savings":2000,"Donation":50},"source_total":7387,"goal":0,"goalName":"MacBook Air M5","goalReferenceTotal":145000,"goalReferenceNote":"MacBook Air M5: ₹76,500 currently saved; ₹68,500 remaining; target ₹1,45,000.","alloc":{"Essentials":0.14,"Lifestyle":0.1,"Investments":0.59,"Debt / Savings":0.15,"Donation":0.02},"incomes":[{"source":"Salary","amount":32230,"notes":"Historical imported income"}]},{"key":"2025-12","label":"Dec 2025","income":28230,"home":23000,"budget":5230,"cat":{"Essentials":2020,"Lifestyle":1700,"Investments":1450,"Debt / Savings":1230,"Donation":200},"source_total":6600,"goal":0,"goalName":"MacBook Air M5","goalReferenceTotal":145000,"goalReferenceNote":"MacBook Air M5: ₹76,500 currently saved; ₹68,500 remaining; target ₹1,45,000.","alloc":{"Essentials":0.14,"Lifestyle":0.1,"Investments":0.59,"Debt / Savings":0.15,"Donation":0.02},"incomes":[{"source":"Salary","amount":28230,"notes":"Historical imported income"}]},{"key":"2026-01","label":"Jan 2026","income":37530,"home":23000,"budget":7530,"cat":{"Essentials":1145,"Lifestyle":2390,"Investments":1450,"Debt / Savings":2500,"Donation":100},"source_total":7585,"goal":0,"goalName":"MacBook Air M5","goalReferenceTotal":145000,"goalReferenceNote":"MacBook Air M5: ₹76,500 currently saved; ₹68,500 remaining; target ₹1,45,000.","alloc":{"Essentials":0.14,"Lifestyle":0.1,"Investments":0.59,"Debt / Savings":0.15,"Donation":0.02},"incomes":[{"source":"Salary","amount":37530,"notes":"Historical imported income"}]},{"key":"2026-02","label":"Feb 2026","income":29230,"home":23000,"budget":4230,"cat":{"Essentials":320,"Lifestyle":4535,"Investments":1700,"Debt / Savings":250,"Donation":156},"source_total":6961,"goal":0,"goalName":"MacBook Air M5","goalReferenceTotal":145000,"goalReferenceNote":"MacBook Air M5: ₹76,500 currently saved; ₹68,500 remaining; target ₹1,45,000.","alloc":{"Essentials":0.14,"Lifestyle":0.1,"Investments":0.59,"Debt / Savings":0.15,"Donation":0.02},"incomes":[{"source":"Salary","amount":29230,"notes":"Historical imported income"}]},{"key":"2026-03","label":"Mar 2026","income":32390,"home":22000,"budget":5390,"cat":{"Essentials":882,"Lifestyle":1855,"Investments":2082,"Debt / Savings":900,"Donation":100},"source_total":5819,"goal":0,"goalName":"MacBook Air M5","goalReferenceTotal":145000,"goalReferenceNote":"MacBook Air M5: ₹76,500 currently saved; ₹68,500 remaining; target ₹1,45,000.","alloc":{"Essentials":0.14,"Lifestyle":0.1,"Investments":0.59,"Debt / Savings":0.15,"Donation":0.02},"incomes":[{"source":"Salary","amount":32390,"notes":"Historical imported income"}]},{"key":"2026-04","label":"Apr 2026","income":31230,"home":23000,"budget":8230,"cat":{"Essentials":401,"Lifestyle":1184,"Investments":1000,"Debt / Savings":5500,"Donation":0},"source_total":8085,"goal":0,"goalName":"MacBook Air M5","goalReferenceTotal":145000,"goalReferenceNote":"MacBook Air M5: ₹76,500 currently saved; ₹68,500 remaining; target ₹1,45,000.","alloc":{"Essentials":0.14,"Lifestyle":0.1,"Investments":0.59,"Debt / Savings":0.15,"Donation":0.02},"incomes":[{"source":"Salary","amount":31230,"notes":"Historical imported income"}]},{"key":"2026-05","label":"May 2026","income":43750,"home":23000,"goal":0,"goalName":"MacBook Air M5","budget":10750,"cat":{"Essentials":1596,"Lifestyle":3404,"Investments":3705,"Debt / Savings":0,"Donation":100},"source_total":8805,"goalReferenceTotal":145000,"goalReferenceNote":"MacBook Air M5: ₹76,500 currently saved; ₹68,500 remaining; target ₹1,45,000.","alloc":{"Essentials":0.14,"Lifestyle":0.1,"Investments":0.59,"Debt / Savings":0.15,"Donation":0.02},"incomes":[{"source":"Salary","amount":43750,"notes":"Historical imported income"}]},{"key":"2026-06","label":"Jun 2026","income":48750,"home":27000,"goal":0,"goalName":"MacBook Air M5","budget":6750,"cat":{"Essentials":960,"Lifestyle":1845,"Investments":2705,"Debt / Savings":0,"Donation":0,"Goals":15000},"source_total":5510,"source_note":"Sheet also contains a ₹22,000 'For Mac Air' planning input; kept as a planning note and not double-counted against the recorded ₹15,000 HDFC goal saving.","goalReferenceTotal":145000,"goalReferenceNote":"MacBook Air M5: ₹76,500 currently saved; ₹68,500 remaining; target ₹1,45,000.","alloc":{"Essentials":0.14,"Lifestyle":0.1,"Investments":0.59,"Debt / Savings":0.15,"Donation":0.02},"incomes":[{"source":"Salary","amount":48750,"notes":"Historical imported income"}]},{"key":"2026-07","label":"Jul 2026","income":48750,"home":27000,"goal":0,"goalName":"MacBook Air M5","budget":6750,"cat":{"Essentials":1690,"Lifestyle":2761,"Investments":3705,"Debt / Savings":0,"Donation":0,"Goals":15000},"source_total":8156,"source_note":"July sheet total is ₹23,156. The ₹15,000 Mac Air saving is treated as a Goal contribution, not lifestyle spending.","goalReferenceTotal":145000,"goalReferenceNote":"MacBook Air M5: ₹76,500 currently saved; ₹68,500 remaining; target ₹1,45,000.","alloc":{"Essentials":0.14,"Lifestyle":0.1,"Investments":0.6,"Debt / Savings":0.14,"Donation":0.02},"incomes":[{"source":"Salary","amount":48750,"notes":"Historical imported income"}],"customGoalName":"","customGoalTarget":0,"goalNotes":""},{"key":"2026-08","label":"Aug 2026","income":36750,"home":27000,"goal":0,"goalName":"MacBook Air M5","budget":9750,"cat":{"Essentials":1376,"Lifestyle":1040,"Investments":3955,"Debt / Savings":1850,"Donation":156,"Goals":3000},"source_total":8377,"source_note":"August sheet records ₹3,000 freelance savings for the laptop and a separate ₹76,500 Mac Air goal-money summary. The ₹3,000 monthly contribution is used as the August goal input; the ₹76,500 is preserved as a goal-progress reference and is not double-counted as August spending.","goalReferenceTotal":145000,"goalReferenceNote":"MacBook Air M5: ₹76,500 currently saved; ₹68,500 remaining; target ₹1,45,000.","alloc":{"Essentials":0.14,"Lifestyle":0.1,"Investments":0.59,"Debt / Savings":0.15,"Donation":0.02},"incomes":[{"source":"Salary","amount":36750,"notes":"Historical imported income"}],"goalNotes":"Current goal balance is tracked separately; future contributions are added from new monthly entries."},{"key":"2026-09","label":"September 2026","income":53500,"home":26000,"goal":0,"goalName":"MacBook Air M5","goalNotes":"Mac M5 Air savings","budget":27500,"alloc":{"Essentials":0.14,"Lifestyle":0.1,"Investments":0.59,"Debt / Savings":0.15,"Donation":0.02},"cat":{"Essentials":972,"Lifestyle":1768,"Investments":4265,"Debt / Savings":500,"Donation":0},"source_total":7505,"incomes":[{"source":"Salary","amount":32500,"notes":"Monthly Salary"},{"source":"Freelance","amount":12000,"notes":"Dfren Freelance"},{"source":"Business","amount":9000,"notes":"Nova Ads Payment"}],"goalReferenceTotal":145000,"goalReferenceNote":"MacBook Air M5: ₹76,500 currently saved; ₹68,500 remaining; target ₹1,45,000.","customGoalName":"","customGoalTarget":0},{"key":"2026-10","label":"October 2026","income":63750,"home":27000,"goal":0,"goalName":"MacBook Air M5","goalNotes":"","budget":16750,"alloc":{"Essentials":0.04,"Lifestyle":0.67,"Investments":0.29,"Debt / Savings":0,"Donation":0},"cat":{"Essentials":1078,"Lifestyle":11540,"Investments":4755,"Debt / Savings":0,"Donation":0},"source_total":17373,"incomes":[{"source":"Salary","amount":33750,"notes":"Salary"},{"source":"Freelance","amount":20000,"notes":"Dfren Agency"},{"source":"Business","amount":10000,"notes":"Nova Ads"}],"customGoalName":"","customGoalTarget":0,"goalReferenceTotal":145000,"goalReferenceNote":"MacBook Air M5: ₹76,500 currently saved; ₹68,500 remaining; target ₹1,45,000."},{"key":"2026-11","label":"November 2026","income":47600,"home":30000,"goal":0,"goalName":"MacBook Air M5","goalNotes":"","budget":17600,"alloc":{"Essentials":0.14,"Lifestyle":0.45,"Investments":0.24,"Debt / Savings":0.15,"Donation":0.02},"cat":{"Essentials":0,"Lifestyle":0,"Investments":0,"Debt / Savings":0,"Donation":0},"source_total":0,"incomes":[{"source":"Salary","amount":32600,"notes":"Salary"},{"source":"Freelance","amount":15000,"notes":"Dfren Agency"}],"customGoalName":"","customGoalTarget":0,"goalReferenceTotal":145000,"goalReferenceNote":"MacBook Air M5: ₹76,500 currently saved; ₹68,500 remaining; target ₹1,45,000."}],"transactions":[{"date":"2025-08-01","description":"Gym Fee","category":"Essentials","amount":500,"notes":"Gym Fee"},{"date":"2025-08-01","description":"Egg","category":"Essentials","amount":20,"notes":"Daily spends"},{"date":"2025-08-04","description":"Isha Life","category":"Lifestyle","amount":130,"notes":"Thejus Anna"},{"date":"2025-08-04","description":"Outside Food","category":"Lifestyle","amount":227,"notes":"Masala Hut"},{"date":"2025-08-04","description":"Pillow","category":"Essentials","amount":60,"notes":"New pillow"},{"date":"2025-08-04","description":"SIP","category":"Investments","amount":1000,"notes":"Nippon MF"},{"date":"2025-08-04","description":"Min Due","category":"Debt / Savings","amount":400,"notes":"HDFC card"},{"date":"2025-08-05","description":"Snacks","category":"Lifestyle","amount":80,"notes":"Bread omelet & tea"},{"date":"2025-08-05","description":"Grocery","category":"Essentials","amount":89,"notes":"Paste & soap"},{"date":"2025-08-08","description":"Grocery","category":"Essentials","amount":120,"notes":"Bread, soap, cleaner"},{"date":"2025-08-09","description":"Trip","category":"Debt / Savings","amount":2000,"notes":"Pondy trip"},{"date":"2025-08-10","description":"Gym Diet","category":"Essentials","amount":1695,"notes":"Protein powder"},{"date":"2025-08-10","description":"Face care","category":"Essentials","amount":285,"notes":"Face wash"},{"date":"2025-08-10","description":"Gym Diet","category":"Essentials","amount":170,"notes":"Eggs"},{"date":"2025-08-05","description":"Snacks","category":"Lifestyle","amount":45,"notes":"Samosa & juice"},{"date":"2025-08-12","description":"Snacks","category":"Essentials","amount":45,"notes":"Wheat bread"},{"date":"2025-08-13","description":"Outing","category":"Lifestyle","amount":25,"notes":"Raghu"},{"date":"2025-08-15","description":"Home","category":"Lifestyle","amount":100,"notes":"Turf"},{"date":"2025-08-16","description":"Home","category":"Lifestyle","amount":234,"notes":"Grocery home"},{"date":"2025-08-16","description":"Home","category":"Lifestyle","amount":147,"notes":"Outing home"},{"date":"2025-08-16","description":"Donation","category":"Donation","amount":100,"notes":"Nisha cousin education"},{"date":"2025-08-20","description":"Home","category":"Essentials","amount":157,"notes":"Medical & snacks"},{"date":"2025-08-20","description":"Home","category":"Lifestyle","amount":310,"notes":"Bakery & snacks"},{"date":"2025-09-01","description":"Gym","category":"Essentials","amount":500,"notes":"Gym fee"},{"date":"2025-09-01","description":"Spotify","category":"Lifestyle","amount":80,"notes":"Premium"},{"date":"2025-09-01","description":"HOH","category":"Donation","amount":500,"notes":"Food donation"},{"date":"2025-09-01","description":"SIP","category":"Investments","amount":1000,"notes":"Mutual fund"},{"date":"2025-09-03","description":"Diet","category":"Essentials","amount":172,"notes":"Peanut butter & bread"},{"date":"2025-09-03","description":"Diet","category":"Essentials","amount":117,"notes":"Egg"},{"date":"2025-09-04","description":"Diet","category":"Essentials","amount":26,"notes":"Egg"},{"date":"2025-09-04","description":"Essentials uncategorized","category":"Essentials","amount":500,"notes":"Source entry"},{"date":"2025-09-10","description":"Supermarket","category":"Essentials","amount":70,"notes":"Egg & bread"},{"date":"2025-09-10","description":"Food","category":"Essentials","amount":50,"notes":"Food"},{"date":"2025-09-10","description":"Badminton","category":"Lifestyle","amount":50,"notes":"Badminton"},{"date":"2025-09-25","description":"Food","category":"Essentials","amount":320,"notes":"Food, egg & bread"},{"date":"2025-09-25","description":"Badminton","category":"Lifestyle","amount":150,"notes":"Badminton"},{"date":"2025-09-24","description":"Tempered Glass","category":"Essentials","amount":150,"notes":"Phone"},{"date":"2025-09-28","description":"Gift","category":"Lifestyle","amount":320,"notes":"Sister birthday"},{"date":"2025-09-29","description":"Food","category":"Lifestyle","amount":240,"notes":"Moondram"},{"date":"2025-09-14","description":"Egg - gym","category":"Essentials","amount":350,"notes":"Egg"},{"date":"2025-09-14","description":"Food & Snacks","category":"Essentials","amount":310,"notes":"Food & sister"},{"date":"2025-09-14","description":"Food","category":"Essentials","amount":150,"notes":"Food"},{"date":"2025-10-02","description":"Medicine","category":"Essentials","amount":400,"notes":"Hospital"},{"date":"2025-10-02","description":"Spotify","category":"Lifestyle","amount":40,"notes":"Premium"},{"date":"2025-10-06","description":"Food","category":"Essentials","amount":100,"notes":"Soup, food"},{"date":"2025-10-06","description":"SIP","category":"Investments","amount":1000,"notes":"SIP"},{"date":"2025-10-07","description":"Movie","category":"Lifestyle","amount":300,"notes":"Kantara"},{"date":"2025-10-08","description":"SIP / Gold ETF","category":"Investments","amount":100,"notes":"Gold ETF"},{"date":"2025-10-09","description":"College Work","category":"Essentials","amount":1000,"notes":"Sakthi record work"},{"date":"2025-10-19","description":"Haircut","category":"Essentials","amount":230,"notes":"Haircut"},{"date":"2025-10-19","description":"Poo","category":"Essentials","amount":100,"notes":"Diwali"},{"date":"2025-10-20","description":"Turf","category":"Lifestyle","amount":304,"notes":"Turf"},{"date":"2025-10-20","description":"Night Tea","category":"Lifestyle","amount":130,"notes":"Birthday"},{"date":"2025-10-20","description":"Bakery","category":"Lifestyle","amount":725,"notes":"Birthday"},{"date":"2025-10-21","description":"Petrol","category":"Essentials","amount":200,"notes":"2 bikes"},{"date":"2025-10-23","description":"Hospital","category":"Essentials","amount":450,"notes":"CMCH taxi"},{"date":"2025-10-25","description":"Movie","category":"Lifestyle","amount":130,"notes":"Bison"},{"date":"2025-11-01","description":"Hospital","category":"Essentials","amount":425,"notes":"Rajit petrol & food"},{"date":"2025-11-01","description":"Data Recharge","category":"Essentials","amount":70,"notes":"Data"},{"date":"2025-11-02","description":"Spotify","category":"Lifestyle","amount":40,"notes":"Premium"},{"date":"2025-11-05","description":"SIP","category":"Investments","amount":1000,"notes":"Mutual fund"},{"date":"2025-11-05","description":"Aura Gold","category":"Investments","amount":200,"notes":"Aura Gold"},{"date":"2025-11-06","description":"Data Recharge","category":"Lifestyle","amount":22,"notes":"Arun data"},{"date":"2025-11-10","description":"Bike","category":"Essentials","amount":1000,"notes":"Helmet"},{"date":"2025-11-11","description":"Dinner","category":"Lifestyle","amount":313,"notes":"Dinner"},{"date":"2025-11-11","description":"Dinner","category":"Lifestyle","amount":387,"notes":"Biriyani & ice cream"},{"date":"2025-11-13","description":"Out","category":"Lifestyle","amount":30,"notes":"Bhelpuri"},{"date":"2025-11-13","description":"Badminton","category":"Lifestyle","amount":90,"notes":"Turf"},{"date":"2025-11-13","description":"Grocery","category":"Essentials","amount":92,"notes":"Detergent & biscuit"},{"date":"2025-11-13","description":"Petrol","category":"Essentials","amount":100,"notes":"Bike"},{"date":"2025-11-14","description":"Snacks","category":"Essentials","amount":50,"notes":"Office"},{"date":"2025-11-15","description":"Snacks","category":"Essentials","amount":113,"notes":"Snacks & dinner"},{"date":"2025-11-16","description":"Movie","category":"Lifestyle","amount":150,"notes":"Movie"},{"date":"2025-11-16","description":"CJ Debt","category":"Debt / Savings","amount":2000,"notes":"Returned/settled debt"},{"date":"2025-11-18","description":"Food Donate","category":"Donation","amount":50,"notes":"Donation"},{"date":"2025-11-18","description":"Food","category":"Essentials","amount":50,"notes":"Dinner"},{"date":"2025-11-22","description":"Badminton","category":"Lifestyle","amount":259,"notes":"Turf & food"},{"date":"2025-11-26","description":"Badminton","category":"Lifestyle","amount":75,"notes":"Turf"},{"date":"2025-11-27","description":"Petrol","category":"Essentials","amount":250,"notes":"Appa sent money"},{"date":"2025-11-29","description":"Coff & Tea","category":"Essentials","amount":50,"notes":"Coffee"},{"date":"2025-11-30","description":"Grocery","category":"Essentials","amount":76,"notes":"Soap & snacks"},{"date":"2025-11-30","description":"Shirt","category":"Lifestyle","amount":450,"notes":"Shirt"},{"date":"2025-11-30","description":"Coffe","category":"Essentials","amount":45,"notes":"Tea & coffee"},{"date":"2025-12-01","description":"Savings HDFC","category":"Debt / Savings","amount":1230,"notes":"HDFC savings"},{"date":"2025-12-01","description":"Spotify","category":"Lifestyle","amount":40,"notes":"Premium"},{"date":"2025-12-03","description":"SIP","category":"Investments","amount":1000,"notes":"Mutual fund"},{"date":"2025-12-03","description":"HOH","category":"Donation","amount":200,"notes":"Donation"},{"date":"2025-12-03","description":"GOLD ETF","category":"Investments","amount":250,"notes":"Gold ETF"},{"date":"2025-12-03","description":"Aura Gold","category":"Investments","amount":200,"notes":"Aura Gold"},{"date":"2025-12-03","description":"Sister Spends","category":"Essentials","amount":500,"notes":"Sister - Chennai intern"},{"date":"2025-12-04","description":"Ice-cream","category":"Essentials","amount":40,"notes":"Ice cream"},{"date":"2025-12-07","description":"Juice+Petrol","category":"Lifestyle","amount":170,"notes":"Visit"},{"date":"2025-12-07","description":"Racqueet","category":"Lifestyle","amount":750,"notes":"Badminton racquet"},{"date":"2025-12-08","description":"Sukku Coffee","category":"Essentials","amount":30,"notes":"Office break"},{"date":"2025-12-09","description":"Grocery","category":"Essentials","amount":150,"notes":"Pickle, detergent"},{"date":"2025-12-10","description":"Recharge","category":"Essentials","amount":19,"notes":"Recharge"},{"date":"2025-12-10","description":"PV Coffee","category":"Essentials","amount":30,"notes":"Coffee"},{"date":"2025-12-11","description":"Isha Life","category":"Lifestyle","amount":20,"notes":"Devvi Sutra"},{"date":"2025-12-11","description":"Juice","category":"Lifestyle","amount":20,"notes":"Juice"},{"date":"2025-12-12","description":"Raghu BD Cake","category":"Lifestyle","amount":100,"notes":"Birthday cake"},{"date":"2025-12-12","description":"Badminton","category":"Lifestyle","amount":100,"notes":"Turf"},{"date":"2025-12-12","description":"Food","category":"Essentials","amount":50,"notes":"Dosa"},{"date":"2025-12-13","description":"Hospital","category":"Essentials","amount":55,"notes":"Hospital"},{"date":"2025-12-13","description":"Hospital","category":"Essentials","amount":240,"notes":"Tablets"},{"date":"2025-12-13","description":"Hospital","category":"Essentials","amount":400,"notes":"Tablets & trips"},{"date":"2025-12-13","description":"Food","category":"Essentials","amount":65,"notes":"Bread & jam"},{"date":"2025-12-13","description":"Food","category":"Essentials","amount":75,"notes":"Lunch"},{"date":"2025-12-14","description":"Food","category":"Essentials","amount":130,"notes":"Fever food"},{"date":"2025-12-15","description":"Home Bus","category":"Essentials","amount":80,"notes":"Tea & ticket"},{"date":"2025-12-17","description":"Grocery Home","category":"Essentials","amount":20,"notes":"Soap"},{"date":"2025-12-17","description":"Grocery Home","category":"Essentials","amount":34,"notes":"Milk"},{"date":"2025-12-18","description":"Aroma Bakes","category":"Essentials","amount":28,"notes":"Coffee"},{"date":"2025-12-18","description":"Grocery Home","category":"Essentials","amount":34,"notes":"Milk"},{"date":"2025-12-26","description":"TVK Party spends","category":"Lifestyle","amount":500,"notes":"Calendar"},{"date":"2025-12-31","description":"Bp Biscuit","category":"Essentials","amount":40,"notes":"Biscuit"},{"date":"2026-01-01","description":"Savings HDFC","category":"Debt / Savings","amount":1000,"notes":"HDFC savings"},{"date":"2026-01-01","description":"SIP","category":"Investments","amount":1000,"notes":"Mutual fund"},{"date":"2026-01-01","description":"GOLD ETF","category":"Investments","amount":250,"notes":"Gold ETF"},{"date":"2026-01-01","description":"Aura Gold","category":"Investments","amount":200,"notes":"Aura Gold"},{"date":"2026-01-01","description":"NY Coffee","category":"Essentials","amount":40,"notes":"Coffee"},{"date":"2026-01-02","description":"Spotify","category":"Lifestyle","amount":40,"notes":"Premium"},{"date":"2026-01-03","description":"AN Milk","category":"Essentials","amount":40,"notes":"Milk"},{"date":"2026-01-03","description":"Lunch","category":"Essentials","amount":70,"notes":"Food"},{"date":"2026-01-03","description":"Bread","category":"Essentials","amount":40,"notes":"Bread"},{"date":"2026-01-03","description":"Ice cream","category":"Essentials","amount":30,"notes":"Ice cream"},{"date":"2026-01-04","description":"Coffee","category":"Essentials","amount":60,"notes":"Coffee"},{"date":"2026-01-04","description":"Lunch","category":"Essentials","amount":125,"notes":"Sunday lunch"},{"date":"2026-01-04","description":"Movie","category":"Lifestyle","amount":130,"notes":"Mark movie"},{"date":"2026-01-06","description":"Milk","category":"Lifestyle","amount":60,"notes":"Milk"},{"date":"2026-01-07","description":"Netflix*2","category":"Lifestyle","amount":430,"notes":"Nov & Dec Netflix"},{"date":"2026-01-08","description":"Cake","category":"Lifestyle","amount":100,"notes":"Birthday"},{"date":"2026-01-09","description":"Badminton","category":"Lifestyle","amount":100,"notes":"Badminton"},{"date":"2026-01-09","description":"Snacks","category":"Essentials","amount":90,"notes":"Snacks"},{"date":"2026-01-10","description":"Donation","category":"Donation","amount":100,"notes":"MSR donation"},{"date":"2026-01-10","description":"Snacks","category":"Essentials","amount":90,"notes":"Snacks"},{"date":"2026-01-13","description":"Biriyani","category":"Essentials","amount":160,"notes":"Dinner"},{"date":"2026-01-13","description":"Coffee","category":"Essentials","amount":140,"notes":"Snacks"},{"date":"2026-01-14","description":"Pongal","category":"Essentials","amount":180,"notes":"Pongal"},{"date":"2026-01-14","description":"KFC","category":"Lifestyle","amount":1300,"notes":"Siblings time"},{"date":"2026-01-16","description":"Badminton","category":"Lifestyle","amount":150,"notes":"Badminton"},{"date":"2026-01-19","description":"Coffee","category":"Essentials","amount":30,"notes":"Coffee"},{"date":"2026-01-25","description":"Coffee","category":"Essentials","amount":50,"notes":"Snacks"},{"date":"2026-01-25","description":"Sweet","category":"Lifestyle","amount":40,"notes":"Sweet"},{"date":"2026-01-30","description":"Debt","category":"Debt / Savings","amount":1500,"notes":"CJ debt"},{"date":"2026-01-31","description":"Spotify","category":"Lifestyle","amount":40,"notes":"Premium"},{"date":"2026-02-01","description":"Spotify","category":"Lifestyle","amount":40,"notes":"Premium"},{"date":"2026-02-04","description":"Biscuit","category":"Essentials","amount":10,"notes":"Biscuit"},{"date":"2026-02-04","description":"HDFC Card","category":"Debt / Savings","amount":250,"notes":"CC repayment"},{"date":"2026-02-05","description":"SIP","category":"Investments","amount":1000,"notes":"Index fund"},{"date":"2026-02-05","description":"HOH","category":"Donation","amount":156,"notes":"Donation"},{"date":"2026-02-05","description":"GOLD ETF","category":"Investments","amount":500,"notes":"Gold ETF"},{"date":"2026-02-05","description":"Aura Gold","category":"Investments","amount":200,"notes":"Aura Gold"},{"date":"2026-02-05","description":"Papa","category":"Lifestyle","amount":200,"notes":"Papa"},{"date":"2026-02-07","description":"Snacks","category":"Essentials","amount":80,"notes":"Kulfi"},{"date":"2026-02-17","description":"Trip","category":"Lifestyle","amount":3900,"notes":"Kochi trip"},{"date":"2026-02-07","description":"Movie","category":"Lifestyle","amount":140,"notes":"With Love"},{"date":"2026-02-07","description":"Coffee","category":"Essentials","amount":30,"notes":"Coffee"},{"date":"2026-02-09","description":"Coffee","category":"Essentials","amount":50,"notes":"Bajji"},{"date":"2026-02-11","description":"Snacks","category":"Essentials","amount":40,"notes":"Snacks"},{"date":"2026-02-13","description":"iCloud","category":"Lifestyle","amount":75,"notes":"iCloud"},{"date":"2026-02-13","description":"Dinner","category":"Essentials","amount":110,"notes":"Dinner"},{"date":"2026-02-17","description":"Trip","category":"Lifestyle","amount":180,"notes":"Kochi spends"},{"date":"2026-03-01","description":"Savings HDFC","category":"Debt / Savings","amount":800,"notes":"HDFC savings"},{"date":"2026-03-01","description":"SIP","category":"Investments","amount":1000,"notes":"Mutual fund"},{"date":"2026-03-01","description":"HOH","category":"Donation","amount":100,"notes":"Donation"},{"date":"2026-03-01","description":"GOLD ETF","category":"Investments","amount":500,"notes":"Gold ETF"},{"date":"2026-03-01","description":"Aura Gold","category":"Investments","amount":582,"notes":"Aura Gold"},{"date":"2026-03-01","description":"Coffee","category":"Essentials","amount":15,"notes":"Coffee"},{"date":"2026-03-02","description":"Spotify","category":"Lifestyle","amount":40,"notes":"Premium"},{"date":"2026-03-02","description":"Apple","category":"Lifestyle","amount":75,"notes":"iCloud"},{"date":"2026-03-06","description":"Sister","category":"Essentials","amount":100,"notes":"Sakthi"},{"date":"2026-03-07","description":"Dinner","category":"Essentials","amount":120,"notes":"Food"},{"date":"2026-03-07","description":"Movie","category":"Lifestyle","amount":410,"notes":"Movie + parking"},{"date":"2026-03-07","description":"Debt","category":"Debt / Savings","amount":100,"notes":"Pavan sent"},{"date":"2026-03-08","description":"SkinCare","category":"Lifestyle","amount":1100,"notes":"Credit card - paid"},{"date":"2026-03-10","description":"Gym","category":"Essentials","amount":500,"notes":"Gym"},{"date":"2026-03-10","description":"Food","category":"Essentials","amount":30,"notes":"Omlet"},{"date":"2026-03-14","description":"Food - Dinner","category":"Essentials","amount":117,"notes":"Egg"},{"date":"2026-03-20","description":"Movie Out","category":"Lifestyle","amount":230,"notes":"Movie + food"},{"date":"2026-04-02","description":"Savings HDFC","category":"Debt / Savings","amount":2000,"notes":"Mac M4 savings"},{"date":"2026-04-02","description":"GOLD ETF","category":"Investments","amount":500,"notes":"Gold ETF"},{"date":"2026-04-02","description":"Aura Gold","category":"Investments","amount":500,"notes":"Aura Gold & Silver"},{"date":"2026-04-02","description":"Spotify","category":"Lifestyle","amount":40,"notes":"Premium"},{"date":"2026-04-02","description":"Netflix","category":"Lifestyle","amount":430,"notes":"Netflix"},{"date":"2026-04-02","description":"Arthi Mrg","category":"Debt / Savings","amount":500,"notes":"Debt Arthi Isha"},{"date":"2026-04-02","description":"Card Payment","category":"Debt / Savings","amount":3000,"notes":"Credit card - insurance, skin care, food"},{"date":"2026-04-02","description":"Apple","category":"Lifestyle","amount":75,"notes":"iCloud"},{"date":"2026-04-04","description":"Badminton","category":"Lifestyle","amount":342,"notes":"Badminton"},{"date":"2026-04-05","description":"Mukil Home","category":"Lifestyle","amount":137,"notes":"Udumalapet out"},{"date":"2026-04-09","description":"Snacks","category":"Essentials","amount":53,"notes":"Snacks"},{"date":"2026-04-09","description":"Food","category":"Essentials","amount":100,"notes":"Lunch"},{"date":"2026-04-11","description":"Food","category":"Essentials","amount":78,"notes":"Grocery"},{"date":"2026-04-12","description":"Movie Out","category":"Lifestyle","amount":160,"notes":"Broadway burger"},{"date":"2026-04-13","description":"Bike","category":"Essentials","amount":110,"notes":"Petrol"},{"date":"2026-04-21","description":"Food","category":"Essentials","amount":60,"notes":"Lunch"},{"date":"2026-05-01","description":"SIP","category":"Investments","amount":1000,"notes":"Mutual Fund"},{"date":"2026-05-01","description":"GOLD ETF","category":"Investments","amount":500,"notes":"Gold ETF"},{"date":"2026-05-01","description":"Aura Gold","category":"Investments","amount":500,"notes":"Aura Gold"},{"date":"2026-05-01","description":"Insurance","category":"Investments","amount":1705,"notes":"Term Insurance"},{"date":"2026-05-01","description":"HOH","category":"Donation","amount":100,"notes":"HOH donation"},{"date":"2026-05-01","description":"Spotify","category":"Lifestyle","amount":40,"notes":"Spotify Premium"},{"date":"2026-05-01","description":"Netflix","category":"Lifestyle","amount":215,"notes":"Netflix"},{"date":"2026-05-01","description":"Apple","category":"Lifestyle","amount":75,"notes":"iCloud"},{"date":"2026-05-01","description":"Home Spend","category":"Lifestyle","amount":1500,"notes":"Alfouz Out"},{"date":"2026-05-03","description":"Snacks","category":"Essentials","amount":140,"notes":"Snacks"},{"date":"2026-05-06","description":"TVK","category":"Lifestyle","amount":500,"notes":"TVK Banner"},{"date":"2026-05-09","description":"Food","category":"Essentials","amount":170,"notes":"Lunch"},{"date":"2026-05-09","description":"Sunday Lunch","category":"Essentials","amount":150,"notes":"Sunday Lunch"},{"date":"2026-05-11","description":"Snacks","category":"Lifestyle","amount":120,"notes":"Snacks"},{"date":"2026-05-13","description":"Food","category":"Essentials","amount":80,"notes":"Dinner"},{"date":"2026-05-16","description":"Movie","category":"Lifestyle","amount":100,"notes":"Movie"},{"date":"2026-05-16","description":"Naturals","category":"Lifestyle","amount":400,"notes":"Naturals Haircut"},{"date":"2026-05-16","description":"Temper","category":"Essentials","amount":150,"notes":"Temper Glass Iphone"},{"date":"2026-05-16","description":"Food","category":"Essentials","amount":100,"notes":"Dinner"},{"date":"2026-05-17","description":"Grocery","category":"Essentials","amount":100,"notes":"Comb, Soap"},{"date":"2026-05-17","description":"Pillow","category":"Essentials","amount":60,"notes":"Pillow"},{"date":"2026-05-17","description":"Food","category":"Essentials","amount":80,"notes":"Dinner"},{"date":"2026-05-18","description":"Food","category":"Essentials","amount":120,"notes":"Lunch"},{"date":"2026-05-20","description":"Biscuit","category":"Essentials","amount":20,"notes":"Snacks"},{"date":"2026-05-22","description":"Coffee & Ice","category":"Essentials","amount":136,"notes":"Snacks"},{"date":"2026-05-24","description":"Food","category":"Essentials","amount":110,"notes":"Dinner"},{"date":"2026-05-25","description":"Ather","category":"Lifestyle","amount":55,"notes":"Ather Charging cost"},{"date":"2026-06-05","description":"SIP","category":"Investments","amount":1000,"notes":"Mutual Fund"},{"date":"2026-06-05","description":"Insurance","category":"Investments","amount":1705,"notes":"Term Insurance"},{"date":"2026-06-05","description":"Spotify","category":"Lifestyle","amount":40,"notes":"Spotify Premium"},{"date":"2026-06-05","description":"Netflix","category":"Lifestyle","amount":215,"notes":"Netflix"},{"date":"2026-06-05","description":"Apple","category":"Lifestyle","amount":75,"notes":"iCloud"},{"date":"2026-05-31","description":"Belt","category":"Essentials","amount":180,"notes":"Belt"},{"date":"2026-05-31","description":"Polar Bear","category":"Lifestyle","amount":209,"notes":"DBC - Polar Bear"},{"date":"2026-05-31","description":"Tiruppur","category":"Lifestyle","amount":190,"notes":"Tiruppur"},{"date":"2026-06-02","description":"Thrissur","category":"Lifestyle","amount":400,"notes":"Rajit Petrol"},{"date":"2026-06-06","description":"Food","category":"Essentials","amount":40,"notes":"Dosa"},{"date":"2026-06-07","description":"Happy Street","category":"Lifestyle","amount":497,"notes":"Happy street"},{"date":"2026-06-09","description":"Food","category":"Essentials","amount":100,"notes":"Lunch"},{"date":"2026-06-10","description":"Petrol","category":"Essentials","amount":50,"notes":"Petrol"},{"date":"2026-06-11","description":"Badminton","category":"Lifestyle","amount":128,"notes":"Badminton"},{"date":"2026-06-17","description":"Petrol","category":"Essentials","amount":200,"notes":"Petrol"},{"date":"2026-06-19","description":"Food","category":"Essentials","amount":55,"notes":"Dinner"},{"date":"2026-06-20","description":"Bank","category":"Essentials","amount":360,"notes":"Debit Card Fee"},{"date":"2026-06-20","description":"Food","category":"Essentials","amount":155,"notes":"Food"},{"date":"2026-06-21","description":"Food","category":"Lifestyle","amount":490,"notes":"Karnan Food"},{"date":"2026-07-01","description":"SIP","category":"Investments","amount":1000,"notes":"Mutual Fund"},{"date":"2026-07-01","description":"GOLD ETF","category":"Investments","amount":500,"notes":"Gold ETF"},{"date":"2026-07-01","description":"Aura Gold","category":"Investments","amount":500,"notes":"Aura Gold"},{"date":"2026-07-01","description":"Insurance","category":"Investments","amount":1705,"notes":"Term Insurance"},{"date":"2026-07-02","description":"Spotify","category":"Lifestyle","amount":40,"notes":"Spotify Premium"},{"date":"2026-07-02","description":"Netflix","category":"Lifestyle","amount":215,"notes":"Netflix"},{"date":"2026-07-02","description":"Apple","category":"Lifestyle","amount":75,"notes":"iCloud"},{"date":"2026-07-01","description":"Dinner","category":"Lifestyle","amount":308,"notes":"HMR Biriyani"},{"date":"2026-07-04","description":"Dinner","category":"Lifestyle","amount":180,"notes":"Dinner"},{"date":"2026-07-05","description":"Valparai Trip","category":"Lifestyle","amount":700,"notes":"Trip"},{"date":"2026-07-06","description":"Badminton","category":"Lifestyle","amount":158,"notes":"Badminton (June)"},{"date":"2026-07-06","description":"Detergent","category":"Essentials","amount":120,"notes":"Detergent - Washing Machine"},{"date":"2026-07-06","description":"Haircare","category":"Essentials","amount":450,"notes":"Shampoo & Conditioner"},{"date":"2026-07-10","description":"Lunch","category":"Essentials","amount":100,"notes":"Lunch"},{"date":"2026-07-10","description":"Diet","category":"Essentials","amount":250,"notes":"Peanut Butter"},{"date":"2026-07-11","description":"Movie Night","category":"Lifestyle","amount":220,"notes":"Movie"},{"date":"2026-07-15","description":"Travel","category":"Essentials","amount":370,"notes":"Home Travel"},{"date":"2026-07-16","description":"Snacks","category":"Lifestyle","amount":85,"notes":"Home Snacks+Grocery"},{"date":"2026-07-16","description":"Movie","category":"Lifestyle","amount":160,"notes":"Movie"},{"date":"2026-07-18","description":"Car","category":"Lifestyle","amount":120,"notes":"Car Petrol"},{"date":"2026-07-21","description":"Food","category":"Essentials","amount":130,"notes":"Food"},{"date":"2026-07-21","description":"Movie","category":"Lifestyle","amount":200,"notes":"Movie-Jananayagan"},{"date":"2026-07-21","description":"Movie","category":"Lifestyle","amount":300,"notes":"Spider-Man - Brand New Day"},{"date":"2026-07-27","description":"Snacks","category":"Essentials","amount":20,"notes":"Biscuit"},{"date":"2026-07-28","description":"Snacks","category":"Essentials","amount":50,"notes":"Bread Jam + Badam Milk"},{"date":"2026-07-28","description":"Food","category":"Essentials","amount":200,"notes":"Credit Card - Food"},{"date":"2026-08-04","description":"SIP","category":"Investments","amount":1000,"notes":"Mutual Fund"},{"date":"2026-08-04","description":"GOLD ETF","category":"Investments","amount":500,"notes":"Gold ETF"},{"date":"2026-08-04","description":"Aura Gold","category":"Investments","amount":750,"notes":"Aura Gold"},{"date":"2026-08-04","description":"Insurance","category":"Investments","amount":1705,"notes":"Term Insurance"},{"date":"2026-08-04","description":"HOH","category":"Donation","amount":156,"notes":"HOH donation"},{"date":"2026-08-04","description":"HDFC Savings","category":"Debt / Savings","amount":1000,"notes":"Savings - Maybe for Lap"},{"date":"2026-08-04","description":"Spotify","category":"Lifestyle","amount":40,"notes":"Spotify Premium"},{"date":"2026-08-04","description":"Netflix","category":"Lifestyle","amount":215,"notes":"Netflix"},{"date":"2026-08-04","description":"Apple","category":"Lifestyle","amount":75,"notes":"iCloud"},{"date":"2026-08-02","description":"Party","category":"Lifestyle","amount":120,"notes":"Saturday Night Part"},{"date":"2026-08-04","description":"Card Debt","category":"Debt / Savings","amount":550,"notes":"Card Payment"},{"date":"2026-08-05","description":"Food","category":"Essentials","amount":60,"notes":"Lunch"},{"date":"2026-08-08","description":"Food","category":"Essentials","amount":101,"notes":"Lunch+Biscuits"},{"date":"2026-08-08","description":"Food","category":"Essentials","amount":170,"notes":"Saturday Night Food"},{"date":"2026-08-08","description":"Food","category":"Essentials","amount":370,"notes":"Roll On,Grocery"},{"date":"2026-08-08","description":"Food","category":"Essentials","amount":45,"notes":"Wheat Bread"},{"date":"2026-08-11","description":"Food","category":"Essentials","amount":25,"notes":"Biscuit"},{"date":"2026-08-13","description":"Food","category":"Essentials","amount":60,"notes":"Lunch"},{"date":"2026-08-15","description":"Food","category":"Essentials","amount":22,"notes":"Biscuit"},{"date":"2026-08-15","description":"Movie","category":"Lifestyle","amount":285,"notes":"Movie - Saturday Night"},{"date":"2026-08-16","description":"Food","category":"Essentials","amount":95,"notes":"Sunday Food"},{"date":"2026-08-18","description":"Food","category":"Essentials","amount":100,"notes":"Lunch"},{"date":"2026-08-19","description":"Food","category":"Essentials","amount":33,"notes":"Biscuit - Lunch"},{"date":"2026-08-20","description":"Food","category":"Essentials","amount":35,"notes":"Coffee"},{"date":"2026-08-19","description":"Cleanser","category":"Lifestyle","amount":305,"notes":"FaceWash"},{"date":"2026-08-20","description":"Food","category":"Essentials","amount":60,"notes":"Lunch"},{"date":"2026-08-21","description":"Debt","category":"Debt / Savings","amount":300,"notes":"Arun & Ammu"},{"date":"2026-08-26","description":"Food","category":"Essentials","amount":160,"notes":"Lunch"},{"date":"2026-08-29","description":"Food","category":"Essentials","amount":40,"notes":"Coffee"},{"date":"2026-09-01","description":"SIP","category":"Investments","amount":1000,"notes":"Nippon India Mutual Fund"},{"date":"2026-09-04","description":"Badminton","category":"Lifestyle","amount":178,"notes":"Badminton"},{"date":"2026-09-04","description":"Arun Lap","category":"Debt / Savings","amount":500,"notes":"Debt for Arun - Laptopowner"},{"date":"2026-09-04","description":"Food","category":"Essentials","amount":122,"notes":"Dinner - Badminton Day"},{"date":"2026-09-05","description":"Food","category":"Essentials","amount":60,"notes":"Lunch"},{"date":"2026-09-05","description":"Dinner","category":"Essentials","amount":125,"notes":"Saturday Night Dinner"},{"date":"2026-09-05","description":"Dessert","category":"Lifestyle","amount":180,"notes":"Desserts and Ice Cream"},{"date":"2026-09-07","description":"Insurance","category":"Investments","amount":2750,"notes":"Term & Life Insurance"},{"date":"2026-09-08","description":"Snacks","category":"Essentials","amount":20,"notes":"Snacks"},{"date":"2026-09-09","description":"Grocery","category":"Essentials","amount":235,"notes":"Essential Grocery"},{"date":"2026-09-09","description":"Aura Gold/Silver","category":"Investments","amount":515,"notes":"Aura Gold & Silver investment"},{"date":"2026-09-12","description":"Lunch-Food","category":"Essentials","amount":80,"notes":"Lunch-Food"},{"date":"2026-09-13","description":"Apple iCloud","category":"Lifestyle","amount":75,"notes":"Apple iCloud "},{"date":"2026-09-13","description":"Food","category":"Essentials","amount":50,"notes":"Food"},{"date":"2026-09-21","description":"Food - Movie Snacks","category":"Essentials","amount":100,"notes":"Food - Snacks Before movie"},{"date":"2026-09-22","description":"Food","category":"Lifestyle","amount":60,"notes":"Food - Snacks"},{"date":"2026-09-25","description":"Palakkad Trip","category":"Lifestyle","amount":510,"notes":"Palakkad Trip - Saki Akka & Mukil"},{"date":"2026-09-25","description":"Movie","category":"Lifestyle","amount":155,"notes":"Movie - MM2"},{"date":"2026-09-25","description":"Food","category":"Essentials","amount":70,"notes":"Nalla Movie & Food"},{"date":"2026-09-26","description":"Food Lunch","category":"Essentials","amount":60,"notes":"Food Lunch"},{"date":"2026-09-26","description":"Banglore Trip ","category":"Lifestyle","amount":110,"notes":"Banglore Trip"},{"date":"2026-09-28","description":"Navashakthi Bday","category":"Lifestyle","amount":500,"notes":"Sister bday No sand"},{"date":"2026-09-13","description":"Food","category":"Essentials","amount":50,"notes":"Food"},{"date":"2026-10-01","description":"SIP","category":"Investments","amount":1000,"notes":"Nippon Small Cap investment"},{"date":"2026-10-01","description":"Gold ETF","category":"Investments","amount":500,"notes":"Nippon GoldBees ETF"},{"date":"2026-10-01","description":"AURA Gold & Silver","category":"Investments","amount":500,"notes":"Aura Gold 250+Silver 250"},{"date":"2026-10-01","description":"TERM INSURANCE","category":"Investments","amount":1705,"notes":"TERM INSURANCE"},{"date":"2026-10-12","description":"HEALTH INSURANCE","category":"Investments","amount":1050,"notes":"Health Insurance "},{"date":"2026-10-01","description":"Party Night","category":"Lifestyle","amount":1312,"notes":"Party Night  "},{"date":"2026-10-01","description":"Spotify Premium","category":"Lifestyle","amount":40,"notes":"Spotify Premium"},{"date":"2026-10-17","description":"Google One","category":"Essentials","amount":130,"notes":"Google One - Premium"},{"date":"2026-10-17","description":"Apple Storage","category":"Lifestyle","amount":75,"notes":"iCloud Subs"},{"date":"2026-10-20","description":"Bday Date Banglore","category":"Lifestyle","amount":10000,"notes":"Bday Date Banglore"},{"date":"2026-10-04","description":"Dinner","category":"Essentials","amount":105,"notes":"Dinner"},{"date":"2026-10-04","description":"Food - Lunch ","category":"Essentials","amount":66,"notes":"Food"},{"date":"2026-10-07","description":"Food","category":"Essentials","amount":45,"notes":"Food"},{"date":"2026-10-10","description":"Petrol","category":"Essentials","amount":100,"notes":"Bike Petrol"},{"date":"2026-10-12","description":"Petrol","category":"Essentials","amount":110,"notes":"Bike Petrol"},{"date":"2026-10-17","description":"Food","category":"Essentials","amount":152,"notes":"Food"},{"date":"2026-10-17","description":"Snacks","category":"Essentials","amount":40,"notes":"Snacks"},{"date":"2026-10-23","description":"Food","category":"Essentials","amount":120,"notes":"Food"},{"date":"2026-10-27","description":"Grocery","category":"Essentials","amount":45,"notes":"Grocery"},{"date":"2026-10-31","description":"Food","category":"Essentials","amount":165,"notes":"Food - Dinner"},{"date":"2026-10-31","description":"Body Lotion","category":"Lifestyle","amount":113,"notes":"Lotion - Body Care"}],"macbookGoal":{"name":"MacBook Air M5","target":145000,"saved":76500,"remaining":68500,"status":"In Progress"},"savings":{"actual":0,"note":"General cash savings currently ₹0; MacBook goal balance is tracked separately."},"goalTargets":{"MacBook Air M5":145000},"goalOpeningBalances":{"MacBook Air M5":76500},"completedGoals":{}};
+const defaultAlloc={"Essentials":.14,"Lifestyle":.10,"Investments":.59,"Debt / Savings":.15,"Donation":.02};
+const STORAGE_KEY='trrData_v6';
+let stored=null;
+try{stored=JSON.parse(localStorage.getItem(STORAGE_KEY)||localStorage.getItem('trrData_v5')||localStorage.getItem('trrData_v3')||localStorage.getItem('trrData')||'null')}catch(e){stored=null}
+let state=JSON.parse(JSON.stringify(SEED));
+if(stored){
+  // Imported export is authoritative through 31 Oct 2026. Preserve any later manual entries.
+  const laterTransactions=(stored.transactions||[]).filter(t=>String(t.date||'')>'2026-10-31');
+  const laterMonths=(stored.monthly||[]).filter(m=>String(m.key||'')>'2026-11');
+  state.transactions=[...state.transactions,...laterTransactions];
+  const monthKeys=new Set(state.monthly.map(m=>m.key));
+  state.monthly.push(...laterMonths.filter(m=>!monthKeys.has(m.key)));
+}
+state.transactions=(state.transactions||[]).map(x=>Array.isArray(x)?{date:x[0],description:x[1],category:x[2],amount:+x[3]||0,notes:x[4]||''}:x);
+state.monthly=(state.monthly||[]).map(m=>({...m,alloc:{...defaultAlloc,...(m.alloc||{})}}));
+state.monthly.forEach(m=>{
+  m.incomes=Array.isArray(m.incomes)?m.incomes:[{source:'Salary',amount:+m.income||0,notes:m.key<'2026-09'?'Historical imported income':''}];
+  m.home=+m.home||0;
+  m.goal=0;
+  m.goalName='MacBook Air M5';
+  m.goalReferenceTotal=145000;
+  m.goalReferenceNote='MacBook Air M5: ₹76,500 currently saved; ₹68,500 remaining; target ₹1,45,000.';
+  if(m.key==='2026-08')m.goalNotes='Current goal balance is tracked separately; future contributions are added from new monthly entries.';
+});
+state.macbookGoal={name:'MacBook Air M5',target:145000,saved:76500,remaining:68500,status:'In Progress'};
+state.savings={actual:0,note:'General cash savings currently ₹0; MacBook goal balance is tracked separately.'};
+state.goalTargets=state.goalTargets||{'MacBook Air M5':145000};
+state.goalOpeningBalances=state.goalOpeningBalances||{'MacBook Air M5':76500};
+state.completedGoals=state.completedGoals||{};
+state.transactions=state.transactions.filter(x=>!(String(x.category||'').toLowerCase()==='goals' && /mac ?air|macbook|laptop/i.test(String(x.description||'')+' '+String(x.notes||''))));
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));return true}catch(e){return false}}
+function monthLabel(k){return new Date(k+'-01T00:00:00').toLocaleString('en-IN',{month:'long',year:'numeric'})}
+function ensureMonth(k){
+  if(!k || !/^\d{4}-\d{2}$/.test(k)) return null;
+  let m=state.monthly.find(x=>x.key===k);
+  if(m) return m;
+  m={key:k,label:monthLabel(k),income:0,home:0,goal:0,goalName:'MacBook Air M5',goalNotes:'',budget:0,alloc:{...defaultAlloc},cat:Object.fromEntries(budgetCats.map(c=>[c,0])),source_total:0,incomes:[]};
+  state.monthly.push(m);state.monthly.sort((a,b)=>a.key.localeCompare(b.key));
+  return m;
+}
+function budgetPool(m){return Math.max(0,(+m.income||0)-(+m.home||0)-(+m.goal||0))}
+function allocationFor(m,c){const pool=budgetPool(m),a=m.alloc||defaultAlloc;return pool*(+a[c]||0)}
+function categoryTransactions(m,c){return txs().filter(t=>monthKey(t.date)===m.key&&t.cat===c)}
+function statusFor(actual,budget){if(actual>budget+0.01)return 'over';if(budget>0&&actual>=budget*.85)return 'watch';return 'ok'}
+
+const cats=["Essentials","Lifestyle","Investments","Debt / Savings","Donation","Goals"];
+const budgetCats=["Essentials","Lifestyle","Investments","Debt / Savings","Donation"];
+const incomeSources=["Salary","Freelance","Business","Side Hustle","Trading","Others"];
+
+const money=n=>'₹'+Math.round(n||0).toLocaleString('en-IN');
+function monthKey(d){return d.slice(0,7)}
+function txs(){return state.transactions.map(x=>({date:x.date,desc:x.description,cat:x.category,amount:+x.amount||0,notes:x.notes||''}))}
+function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function monthlyMap(){return Object.fromEntries(state.monthly.map(m=>[m.key,m]))}
+function getPeriods(mode,from,to){
+ let keys=state.monthly.map(m=>m.key).sort();
+ if(mode==='month') return keys.slice(-1);
+ if(mode==='3') return keys.slice(-3);
+ if(mode==='6') return keys.slice(-6);
+ if(mode==='fy') return keys.filter(k=>k>='2025-04'&&k<='2026-03');
+ if(mode==='custom') return keys.filter(k=>k>=from&&k<=to);
+ return keys;
+}
+let activePeriod='all', customFrom='', customTo='';
+function selectedMonthly(){
+ const keys=getPeriods(activePeriod,customFrom,customTo), mm=monthlyMap();
+ return keys.map(k=>mm[k]).filter(Boolean)
+}
+function sumCat(ms){
+ const o=Object.fromEntries(cats.map(c=>[c,0])); ms.forEach(m=>cats.forEach(c=>o[c]+=+(m.cat[c]||0))); return o;
+}
+function drawCanvas(canvas, labels, series, opts={}){
+ const dpr=devicePixelRatio||1, r=canvas.getBoundingClientRect(); if(!r.width||!r.height)return;
+ canvas.width=r.width*dpr;canvas.height=r.height*dpr;
+ const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+ const w=r.width,h=r.height; c.clearRect(0,0,w,h);
+ const pad={l:52,r:18,t:22,b:48},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;
+ const vals=series.flatMap(x=>x.values), max=Math.max(1,...vals)*1.14;
+ c.font='11px -apple-system, system-ui'; c.textAlign='right';
+ for(let i=0;i<5;i++){
+   const y=pad.t+ph*i/4;
+   c.strokeStyle='#e2e8f0';c.lineWidth=1;c.beginPath();c.moveTo(pad.l,y);c.lineTo(w-pad.r,y);c.stroke();
+   c.fillStyle='#64748b';c.fillText(money(max*(1-i/4)),pad.l-8,y+4);
+ }
+ const groups=Math.max(labels.length,1), groupW=pw/groups, gap=Math.min(12,groupW*.08);
+ const barW=Math.max(8,Math.min(30,(groupW-gap*(series.length+1))/Math.max(series.length,1)));
+ const palette=['#059669','#e11d48','#d97706','#4f46e5','#8b5cf6'];
+ labels.forEach((lab,i)=>{
+   const center=pad.l+groupW*i+groupW/2;
+   series.forEach((ser,si)=>{
+     const v=+(ser.values[i]||0), bh=ph*(v/max), x=center-(series.length*barW+(series.length-1)*gap)/2+si*(barW+gap), y=pad.t+ph-bh;
+     c.fillStyle=palette[si%palette.length]; c.globalAlpha=si===0?.48:1;
+     c.fillRect(x,y,barW,bh); c.globalAlpha=1;
+     if(v>0 && groupW>45){c.fillStyle='#475569';c.font='10px -apple-system, system-ui';c.textAlign='center';c.fillText(money(v),x+barW/2,Math.max(pad.t+10,y-5))}
+   });
+   c.fillStyle='#64748b';c.font='11px -apple-system, system-ui';c.textAlign='center';
+   c.fillText(lab,center,h-14);
+ });
+}
+function drawSpendChart(ms){ms.forEach(syncMonthActuals);
+ const labels=budgetCats.map(c=>c.replace('Debt / Savings','Debt/Savings'));
+ const ratios=defaultAlloc;
+ const budget=budgetCats.map(c=>ms.reduce((sum,m)=>{
+   const pool=Math.max(0,(+m.income||0)-(+m.home||0)-(+m.goal||0));
+   const r=m.alloc||ratios;
+   return sum+pool*(+r[c]||0);
+ },0));
+ const actual=budgetCats.map(c=>ms.reduce((sum,m)=>sum+(+(m.cat?.[c]||0)),0));
+ const remaining=budget.map((b,i)=>Math.max(0,b-actual[i]));
+ drawCanvas(document.getElementById('spendChart'),labels,[
+   {name:'Budgeted Amount',values:budget},
+   {name:'Actual Spent',values:actual},
+   {name:'Remaining Amount',values:remaining}
+ ]);
+}
+function drawFlowChart(ms){
+ const labels=ms.map(m=>m.label.replace(' 20',' '));
+ drawCanvas(document.getElementById('flowChart'),labels,[{name:'Income',values:ms.map(m=>m.income)},{name:'Outflow',values:ms.map(m=>m.home+Object.values(m.cat||{}).reduce((a,b)=>a+(+b||0),0))}]);
+}
+function renderGoals(){
+ const names=new Set(['MacBook Air M5']);
+ state.monthly.forEach(m=>{if(m.goalName&&m.goalName!=='Custom Goal')names.add(m.goalName);if(m.customGoalName)names.add(m.customGoalName)});
+ const cards=[...names].map(name=>{
+   const contributions=state.monthly.filter(m=>m.goalName===name||m.customGoalName===name).reduce((a,m)=>a+(+m.goal||0),0);
+   const opening=+(state.goalOpeningBalances[name]||0);
+   const saved=opening+contributions;
+   const target=+(state.goalTargets[name]||0);
+   const complete=!!state.completedGoals[name] || (target>0&&saved>=target);
+   const pct=target?Math.min(100,saved/target*100):0;
+   return `<div class="card" style="padding:18px;opacity:${complete?.72:1}"><div class="section-head" style="margin-bottom:10px"><div><div class="eyebrow">Goal</div><h3 style="margin:4px 0 0">${esc(name)}</h3></div><span class="pill ${complete?'green':''}">${complete?'Achieved':'Active'}</span></div><div class="metric">${money(saved)}</div><div class="delta">${target?`${money(target)} target · ${pct.toFixed(1)}% complete`:'Target not set yet'}</div>${target?`<div class="goal-progress" style="margin-top:12px"><i style="width:${pct}%"></i></div>`:''}<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><label style="flex:1;min-width:120px;font-size:10px;color:var(--muted);text-transform:uppercase">Target ₹<input class="goal-target-edit" data-goal="${esc(name)}" type="number" min="0" step="1" value="${target||''}" placeholder="Set target" style="width:100%;margin-top:5px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)"></label><button class="small-action goal-complete-btn" data-goal="${esc(name)}" type="button">${complete?'Mark active':'Mark complete'}</button></div><div class="delta" style="margin-top:10px">Monthly contributions are linked automatically from Monthly Planner.</div></div>`;
+ }).join('');
+ document.getElementById('goalsGrid').innerHTML=cards||'<div class="empty">No goals yet. Add one from Monthly Planner.</div>';
+ document.querySelectorAll('.goal-target-edit').forEach(inp=>inp.onchange=()=>{const name=inp.dataset.goal;state.goalTargets[name]=+inp.value||0;save();renderGoals()});
+ document.querySelectorAll('.goal-complete-btn').forEach(btn=>btn.onclick=()=>{const name=btn.dataset.goal;state.completedGoals[name]=!state.completedGoals[name];save();renderGoals();renderDashboard()});
+}
+function renderDashboard(){
+ const ms=selectedMonthly(), cat=sumCat(ms), income=ms.reduce((a,m)=>a+m.income,0), home=ms.reduce((a,m)=>a+m.home,0), variable=Object.values(cat).reduce((a,b)=>a+b,0);
+ document.getElementById('metrics').innerHTML=[
+  ['Income',money(income),'Selected period'],['Home fixed',money(home),'Fixed spend'],['Variable outflow',money(variable),'Tracked spending only'],['Investments',money(cat['Investments']),'Capital building'],['Savings + debt',money(cat['Debt / Savings']),'Safety / obligations']
+ ].map(x=>`<div class="card"><div class="eyebrow">${x[0]}</div><div class="metric">${x[1]}</div><div class="delta">${x[2]}</div></div>`).join('');
+ drawSpendChart(ms);drawFlowChart(ms);
+ const total=variable||1;
+ document.getElementById('catMix').innerHTML=cats.map(c=>`<div class="catbar"><span>${c}</span><div class="bar"><i style="width:${Math.min(100,cat[c]/Math.max(...Object.values(cat),1)*100)}%"></i></div><strong class="right">${money(cat[c])}</strong></div>`).join('');
+ document.getElementById('rangeLabel').textContent=activePeriod==='all'?'All history':activePeriod==='custom'?`${customFrom} → ${customTo}`:activePeriod==='fy'?'FY 2025–26':activePeriod==='month'?'Last month':`Last ${activePeriod} months`;
+ const t=txs().slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+ document.getElementById('recent').innerHTML=t.map(x=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${x.desc}</b><div class="eyebrow" style="margin-top:2px">${x.date} · ${x.cat}</div></div><strong>${money(x.amount)}</strong></div>`).join('');
+ const avg=ms.length?variable/ms.length:0, last=ms[ms.length-1];
+ document.getElementById('direction').innerHTML=`<p style="font-size:13.5px"><b>${last?.label||'Current period'}</b> has ${money(last?.cat['Investments']||0)} tracked as investments and ${money(last?.cat['Debt / Savings']||0)} toward savings/debt.</p><p class="delta" style="margin-top:10px">This dashboard separates wealth-building flows from lifestyle spending, so your financial picture isn't reduced to one “expense” number.</p>`;
+}
+function renderTx(){
+ const q=(document.getElementById('searchTx')?.value||'').toLowerCase(),c=document.getElementById('catTx')?.value||'';
+ const arr=txs().map((x,i)=>({...x,_i:i})).filter(x=>(!q||`${x.desc} ${x.notes} ${x.cat}`.toLowerCase().includes(q))&&(!c||x.cat===c)).sort((a,b)=>b.date.localeCompare(a.date));
+ document.getElementById('txBody').innerHTML=arr.map(x=>`<tr><td>${x.date}</td><td><b>${esc(x.desc)}</b></td><td><span class="pill">${esc(x.cat)}</span></td><td class="right"><b>${money(x.amount)}</b></td><td>${esc(x.notes)}</td><td class="right"><button class="delete-btn tx-delete" data-i="${x._i}" title="Delete transaction" type="button">×</button></td></tr>`).join('')||`<tr><td colspan="6"><div class="empty">No transactions match your filters.</div></td></tr>`;
+ document.querySelectorAll('.tx-delete').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!confirm('Delete this transaction?'))return;state.transactions.splice(i,1);state.monthly.forEach(syncMonthActuals);save();renderTx();renderBudget();renderDashboard();renderInvestments()});
+}
+function plannerMsg(text,error=false){const el=document.getElementById('plannerMessage');if(!el)return;el.textContent=text||'';el.classList.toggle('error',!!error)}
+function renderBudget(){const sel=document.getElementById('budgetMonth');if(!sel)return;const prev=sel.value;const months=[...state.monthly].sort((a,b)=>a.key.localeCompare(b.key));sel.innerHTML=months.map(m=>`<option value="${m.key}">${m.label}</option>`).join('');const chosen=months.some(m=>m.key===prev)?prev:(months.at(-1)?.key||'');sel.value=chosen;if(chosen)renderMonthlySetup(chosen);plannerMsg('')}
+function readIncomeRows(){return [...document.querySelectorAll('#incomeRows .income-row')].map(row=>({source:row.querySelector('.inc-source').value,amount:+row.querySelector('.inc-amount').value||0,notes:row.querySelector('.inc-notes').value||''}))}
+function renderMonthlySetup(k){
+ const m=ensureMonth(k);if(!m)return;
+ if(!Array.isArray(m.incomes))m.incomes=[];
+ document.getElementById('homeInput').value=+m.home||0;
+ document.getElementById('goalInput').value=+m.goal||0;
+ document.getElementById('goalCategoryInput').value=['MacBook Air M5','Bike','Travel','Education','Business','Investment','Debt Clearance','Custom Goal'].includes(m.goalName)?m.goalName:'Custom Goal';
+ document.getElementById('goalNotesInput').value=m.goalNotes||'';
+ const isCustom=m.goalName==='Custom Goal'||(m.goalName&&!['MacBook Air M5','Bike','Travel','Education','Business','Investment','Debt Clearance'].includes(m.goalName));
+ document.getElementById('customGoalFields').style.display=isCustom?'grid':'none';
+ document.getElementById('customGoalNameInput').value=isCustom?(m.customGoalName||m.goalName||''):'';
+ document.getElementById('customGoalTargetInput').value=isCustom?(m.customGoalTarget||''):'';
+ document.getElementById('incomeRows').innerHTML=m.incomes.map((r,i)=>`<div class="income-row" data-i="${i}"><label>Income Source<select class="inc-source" aria-label="Income source">${incomeSources.map(x=>`<option value="${esc(x)}" ${x===r.source?'selected':''}>${esc(x)}</option>`).join('')}</select></label><label>Amount (₹)<input class="inc-amount" type="number" min="0" step="1" inputmode="decimal" value="${+r.amount||0}" aria-label="Income amount"></label><label>Notes<input class="inc-notes" value="${esc(r.notes||'')}" aria-label="Income notes"></label><button class="delete-btn remove-income" title="Delete income row" type="button">×</button></div>`).join('')||'<div class="empty">No income rows yet. Click + Add income.</div>';
+ renderPlannerValues(k,false);bindBudgetInputs();
+}
+function collectPlanner(k){const m=ensureMonth(k);if(!m)return null;m.incomes=readIncomeRows();m.income=m.incomes.reduce((a,x)=>a+(+x.amount||0),0);m.home=+document.getElementById('homeInput').value||0;m.goal=+document.getElementById('goalInput').value||0;const selectedGoal=document.getElementById('goalCategoryInput').value||'Custom Goal';
+ m.goalName=selectedGoal==='Custom Goal'?(document.getElementById('customGoalNameInput').value.trim()||'Custom Goal'):selectedGoal;
+ m.customGoalName=selectedGoal==='Custom Goal'?(document.getElementById('customGoalNameInput').value.trim()||''):'';
+ m.customGoalTarget=selectedGoal==='Custom Goal'?(+document.getElementById('customGoalTargetInput').value||0):0;
+ m.goalNotes=document.getElementById('goalNotesInput').value||'';
+ if(m.goalName&&m.customGoalTarget)state.goalTargets[m.goalName]=m.customGoalTarget;m.alloc=m.alloc||{...defaultAlloc};document.querySelectorAll('.alloc-input').forEach(inp=>{if(inp.dataset.cat)m.alloc[inp.dataset.cat]=Math.max(0,Math.min(100,Number(inp.value)||0))/100});m.budget=budgetPool(m);syncMonthActuals(m);return m}
+function renderPlannerValues(k,doSave=true){const m=collectPlanner(k);if(!m)return;const totalPct=budgetCats.reduce((a,c)=>a+(+(m.alloc?.[c]??defaultAlloc[c])||0),0);document.getElementById('setupIncomeTotal').textContent=money(m.income);document.getElementById('plannerIncome').textContent=money(m.income);document.getElementById('plannerCommitted').textContent=money((+m.home||0)+(+m.goal||0));document.getElementById('remainingIncome').textContent=money(budgetPool(m));renderAllocation(k);if(doSave)save();bindBudgetInputs()}
+function renderAllocation(k){
+ const m=ensureMonth(k);if(!m)return;const a=m.alloc||defaultAlloc,totalPct=budgetCats.reduce((x,c)=>x+(+a[c]||0),0);let totalB=0,totalA=0;
+ document.getElementById('allocationBody').innerHTML=budgetCats.map(c=>{const pct=+a[c]||0,b=allocationFor(m,c),actual=categoryActual(m,c),st=statusFor(actual,b),items=categoryTransactions(m,c).map(t=>`${esc(t.desc)} · ${money(t.amount)}`).join('<br>')||'—';totalB+=b;totalA+=actual;return `<tr class="row-${st}"><td><b>${esc(c)}</b></td><td><label class="sr-only" for="alloc-${m.key}-${c.replace(/[^a-z]/gi,'')}">${c} allocation percentage</label><input id="alloc-${m.key}-${c.replace(/[^a-z]/gi,'')}" class="pct-input alloc-input" data-cat="${esc(c)}" type="number" min="0" max="100" step="1" value="${Math.round(pct*100)}"> %</td><td class="budget-cell">${money(b)}</td><td class="spent-cell">${money(actual)}</td><td class="spent-list" style="font-size:12px;color:var(--muted)">${items}</td></tr>`}).join('');
+ const pctLabel=Math.round(totalPct*100)+'%';document.getElementById('allocationTotal').textContent=pctLabel;document.getElementById('allocPctFoot').textContent=pctLabel;document.getElementById('allocBudgetFoot').textContent=money(totalB);document.getElementById('allocSpentFoot').textContent=money(totalA);
+ const valid=Math.abs(totalPct-1)<0.00001;document.getElementById('allocationTotal').className='pill '+(valid?'green':'red');
+ document.getElementById('summaryBody').innerHTML=budgetCats.map(c=>{const b=allocationFor(m,c),actual=categoryActual(m,c),rem=b-actual,st=statusFor(actual,b);return `<tr class="row-${st}"><td><b>${esc(c)}</b></td><td>${money(b)}</td><td><b>${money(actual)}</b><div class="util-meter ${st}"><i style="width:${Math.min(100,b?Math.max(0,actual/b*100):0)}%"></i></div></td><td class="${rem<0?'status over':'status ok'}"><b>${money(rem)}</b></td><td class="status-cell"><span class="alarm ${st}">${st==='over'?'🚨 OVERSPENT':st==='watch'?'⚠ NEAR LIMIT':'✓ OK'}</span></td></tr>`}).join('');
+ const rem=totalB-totalA,overall=statusFor(totalA,totalB);document.getElementById('sumBudget').textContent=money(totalB);document.getElementById('sumActual').textContent=money(totalA);document.getElementById('sumRemain').textContent=money(rem);document.getElementById('sumStatus').innerHTML=`<span class="alarm ${overall}">${overall==='over'?'🚨 OVERSPENT':overall==='watch'?'⚠ NEAR LIMIT':'✓ ON TRACK'}</span>`;document.getElementById('budgetHealthPill').className='pill '+(overall==='over'?'red':overall==='watch'?'':'green');document.getElementById('budgetHealthPill').textContent=overall==='over'?'Overspent':overall==='watch'?'Near limit':'On track';
+ if(!valid)plannerMsg(`Allocation totals ${pctLabel}. Adjust the percentages to exactly 100% before treating the full remaining income as allocated.`,true);else plannerMsg('All allocation percentages total 100%. Edit any field and the month recalculates automatically.')
+}
+function categoryActual(m,c){return txs().filter(t=>monthKey(t.date)===m.key&&t.cat===c).reduce((a,t)=>a+t.amount,0)}
+function syncMonthActuals(m){m.cat=m.cat||{};budgetCats.forEach(c=>m.cat[c]=categoryActual(m,c));m.source_total=budgetCats.reduce((a,c)=>a+(m.cat[c]||0),0)}
+function updatePlannerWithoutReplacingInputs(k){
+ const m=collectPlanner(k);if(!m)return;const totalPct=[...document.querySelectorAll('.alloc-input')].reduce((a,inp)=>a+(Number(inp.value)||0),0)/100;
+ document.getElementById('setupIncomeTotal').textContent=money(m.income);document.getElementById('plannerIncome').textContent=money(m.income);document.getElementById('plannerCommitted').textContent=money((+m.home||0)+(+m.goal||0));document.getElementById('remainingIncome').textContent=money(budgetPool(m));
+ const rows=[...document.querySelectorAll('#allocationBody tr')];budgetCats.forEach((c,i)=>{const row=rows[i];if(!row)return;const b=allocationFor(m,c),actual=categoryActual(m,c),st=statusFor(actual,b);row.className='row-'+st;const cells=row.children;cells[2].textContent=money(b);cells[3].textContent=money(actual);});
+ const pctLabel=Math.round(totalPct*100)+'%';document.getElementById('allocationTotal').textContent=pctLabel;document.getElementById('allocPctFoot').textContent=pctLabel;document.getElementById('allocBudgetFoot').textContent=money(budgetCats.reduce((a,c)=>a+allocationFor(m,c),0));
+ save();
+ if(Math.abs(totalPct-1)>0.00001)plannerMsg(`Allocation totals ${pctLabel}. Make the percentages total 100%.`,true);else plannerMsg('Saved ✓');
+}
+function bindBudgetInputs(){}
+function showView(id){document.querySelectorAll('main section[id]').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));const titles={dashboard:['Financial Command Center','Your money, connected.'],transactions:['Transactions','Every rupee has a record.'],budget:['Monthly Planner','Income → Family → Goals → Budget'],goals:['Goals','Save for what actually matters.'],investments:['Investments','Track what you are building.'],networth:['Net Worth','Your most important financial number.'],fire:['FIRE','Plan your freedom.'],wealth:['Wealth Journey','Build toward the life you actually want.']};document.getElementById('pageTitle').textContent=titles[id][0];document.getElementById('pageSub').textContent=titles[id][1];if(id==='dashboard')renderDashboard();if(id==='transactions')renderTx();if(id==='budget'){renderBudget();setTimeout(bindBudgetInputs,0)}if(id==='goals')renderGoals()}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+document.getElementById('periods').onclick=e=>{if(e.target.tagName!=='BUTTON')return;document.querySelectorAll('#periods button').forEach(b=>b.classList.remove('active'));e.target.classList.add('active');activePeriod=e.target.dataset.p;document.getElementById('customFilters').style.display=activePeriod==='custom'?'flex':'none';if(activePeriod!=='custom')renderDashboard()};
+document.getElementById('applyCustom').onclick=()=>{customFrom=document.getElementById('fromMonth').value;customTo=document.getElementById('toMonth').value;renderDashboard()};
+document.getElementById('searchTx').oninput=renderTx;document.getElementById('catTx').onchange=renderTx;
+document.getElementById('budgetMonth').onchange=e=>{const k=e.target.value;if(!k){plannerMsg('Select a month first.',true);return}renderMonthlySetup(k);plannerMsg(`Editing ${monthLabel(k)}.`)};
+document.getElementById('addIncomeRow').onclick=()=>{const k=document.getElementById('budgetMonth').value;if(!k){plannerMsg('Select a month before adding income.',true);return}const m=ensureMonth(k);m.incomes=readIncomeRows();m.incomes.push({source:'Salary',amount:0,notes:''});renderMonthlySetup(k);save();plannerMsg('New income row added. Select the source and enter the amount.');setTimeout(()=>document.querySelector('#incomeRows .income-row:last-child .inc-amount')?.focus(),0)};
+document.getElementById('incomeRows').addEventListener('input',e=>{if(e.target.matches('.inc-amount,.inc-notes')){const k=document.getElementById('budgetMonth').value;if(k)updatePlannerWithoutReplacingInputs(k)}});
+document.getElementById('incomeRows').addEventListener('change',e=>{if(e.target.matches('.inc-source')){const k=document.getElementById('budgetMonth').value;if(k)updatePlannerWithoutReplacingInputs(k)}});
+document.getElementById('incomeRows').addEventListener('click',e=>{const b=e.target.closest('.remove-income');if(!b)return;const k=document.getElementById('budgetMonth').value;if(!k){plannerMsg('Select a month first.',true);return}const m=ensureMonth(k);m.incomes=readIncomeRows();const i=+b.closest('.income-row').dataset.i;m.incomes.splice(i,1);renderMonthlySetup(k);save();plannerMsg('Income row removed.')});
+document.getElementById('allocationBody').addEventListener('input',e=>{if(!e.target.matches('.alloc-input'))return;const k=document.getElementById('budgetMonth').value;if(k)updatePlannerWithoutReplacingInputs(k)});
+document.getElementById('allocationBody').addEventListener('change',e=>{if(!e.target.matches('.alloc-input'))return;const k=document.getElementById('budgetMonth').value;if(k)updatePlannerWithoutReplacingInputs(k)});
+['homeInput','goalInput','goalNotesInput'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{const k=document.getElementById('budgetMonth').value;if(k)updatePlannerWithoutReplacingInputs(k)}));
+document.getElementById('goalCategoryInput').addEventListener('change',()=>{const isCustom=document.getElementById('goalCategoryInput').value==='Custom Goal';document.getElementById('customGoalFields').style.display=isCustom?'grid':'none';const k=document.getElementById('budgetMonth').value;if(k)updatePlannerWithoutReplacingInputs(k)});
+['customGoalNameInput','customGoalTargetInput'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{const k=document.getElementById('budgetMonth').value;if(k)updatePlannerWithoutReplacingInputs(k)}));
+
+document.getElementById('newMonthBtn').onclick=()=>{const d=document.getElementById('newMonthInput').value;if(!d){plannerMsg('Choose a month in the New month field first.',true);document.getElementById('newMonthInput').focus();return}if(state.monthly.some(m=>m.key===d)){document.getElementById('budgetMonth').value=d;renderMonthlySetup(d);plannerMsg(`${monthLabel(d)} already exists. It is now selected.`);return}const m=ensureMonth(d);m.incomes=[{source:'Salary',amount:0,notes:''}];m.alloc={...defaultAlloc};m.income=0;m.home=0;m.goal=0;m.goalName='MacBook Air M5';m.customGoalName='';m.customGoalTarget=0;m.goalNotes='';m.budget=0;document.getElementById('budgetMonth').value=d;document.getElementById('newMonthInput').value='';renderBudget();document.getElementById('budgetMonth').value=d;renderMonthlySetup(d);save();showView('budget');plannerMsg(`${monthLabel(d)} created. Add income, Family/Parents, goals and edit allocation percentages.`)};
+document.getElementById('resetAllocBtn').onclick=()=>{const k=document.getElementById('budgetMonth').value;if(!k){plannerMsg('Select a month first.',true);return}const m=ensureMonth(k);m.alloc={...defaultAlloc};renderMonthlySetup(k);save();plannerMsg('Default allocation restored: 14% / 10% / 59% / 15% / 2%.')};
+document.getElementById('saveMonthBtn').onclick=()=>{const k=document.getElementById('budgetMonth').value;if(!k){plannerMsg('Select a month before saving.',true);return}const m=ensureMonth(k);const inputs=[...document.querySelectorAll('.alloc-input')];m.alloc=m.alloc||{...defaultAlloc};inputs.forEach(inp=>{if(inp.dataset.cat)m.alloc[inp.dataset.cat]=Math.max(0,Math.min(100,Number(inp.value)||0))/100});const total=inputs.reduce((a,inp)=>a+(Number(inp.value)||0),0);if(Math.abs(total-100)>0.00001){plannerMsg(`Cannot finalize ${m.label}: allocation is ${Math.round(total)}%. It must total 100%.`,true);return}collectPlanner(k);save();renderAllocation(k);plannerMsg(`${m.label} saved ✓`)};
+document.getElementById('deleteMonthBtn').onclick=()=>{const k=document.getElementById('budgetMonth').value;if(!k)return;if(state.monthly.length<=1){alert('Keep at least one month in the tracker.');return}if(!confirm('Delete '+monthLabel(k)+'? This removes the month planner only; transactions for that month remain in the transaction history.'))return;state.monthly=state.monthly.filter(m=>m.key!==k);const next=state.monthly.at(-1)?.key||'';save();renderBudget();document.getElementById('budgetMonth').value=next;if(next)renderMonthlySetup(next)};
+document.getElementById('addBtn').onclick=()=>document.getElementById('modal').classList.add('open');
+document.getElementById('closeModal').onclick=()=>document.getElementById('modal').classList.remove('open');
+document.getElementById('txForm').onsubmit=e=>{
+ e.preventDefault();const f=new FormData(e.target),d=f.get('date'),cat=f.get('cat'),amt=+f.get('amount');
+ state.transactions.push({date:d,description:f.get('desc'),category:cat,amount:amt,notes:f.get('notes')||''});
+ let m=monthlyMap()[monthKey(d)];
+ if(!m){
+   m={key:monthKey(d),label:new Date(d+'T00:00').toLocaleString('en-IN',{month:'short',year:'numeric'}),income:0,home:0,budget:0,goal:0,goalName:'MacBook Air M5',alloc:{...defaultAlloc},cat:Object.fromEntries(cats.map(c=>[c,0])),source_total:0};
+   state.monthly.push(m);state.monthly.sort((a,b)=>a.key.localeCompare(b.key))
+ }
+ if(cat==='Goals')m.goal=(m.goal||0)+amt;
+ else if(cat==='Income')m.income=(m.income||0)+amt;
+ else if(cat==='Transfer'){}
+ else m.cat[cat]=(m.cat[cat]||0)+amt;
+ m.source_total=(m.source_total||0)+amt;
+ m.budget=Math.max(0,(m.income||0)-(m.home||0)-(m.goal||0));
+ save();e.target.reset();document.getElementById('modal').classList.remove('open');renderDashboard();renderBudget()
+};
+
+/* Theme preference is deliberately stored separately; finance state is untouched. */
+(function(){
+ const key='trrThemePreference';
+ const button=document.getElementById('themeToggle');
+ function applyTheme(mode){
+  document.body.classList.toggle('dark',mode==='dark');
+  if(button){button.textContent=mode==='dark'?'☀ Light mode':'☾ Dark mode';button.setAttribute('aria-label',mode==='dark'?'Switch to light theme':'Switch to dark theme');}
+ }
+ let mode='light';try{mode=localStorage.getItem(key)==='dark'?'dark':'light'}catch(e){}
+ applyTheme(mode);
+ if(button)button.addEventListener('click',()=>{
+  mode=document.body.classList.contains('dark')?'light':'dark';
+  applyTheme(mode);try{localStorage.setItem(key,mode)}catch(e){}
+ });
+})();
+document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='the-rich-routine-data.json';a.click()};
+window.onresize=()=>{if(!document.getElementById('dashboard').classList.contains('hidden'))renderDashboard()};
+renderDashboard();
+</script>
+</body>
+</html>

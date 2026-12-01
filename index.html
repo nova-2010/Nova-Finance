@@ -755,6 +755,17 @@ function renderDashboard(){
  document.getElementById('recent').innerHTML=t.map(x=>'<div class="recent-row"><div><b>'+esc(x.desc)+'</b><div class="eyebrow">'+esc(x.date)+' · '+esc(x.cat)+'</div></div><strong>'+money(x.amount)+'</strong></div>').join('')||'<div class="empty">No transactions yet. Your activity will appear here.</div>';
  const last=ms[ms.length-1];document.getElementById('direction').innerHTML=last?'<p class="direction-lead"><b>'+esc(last.label||'Selected month')+'</b> has '+money(last.cat?.Investments||0)+' tracked as investments and '+money(last.cat?.['Debt / Savings']||0)+' toward savings/debt.</p><p class="delta">This dashboard separates wealth-building flows from lifestyle spending.</p>':'<div class="empty">Choose a reporting period to see your financial direction.</div>';
 }
+let txPage=1,txPageSize=25;
+function renderTx(){
+ const q=(document.getElementById('searchTx')?.value||'').trim().toLowerCase(),c=document.getElementById('catTx')?.value||'',month=document.getElementById('monthTx')?.value||'',sort=document.getElementById('sortTx')?.value||'date-desc';
+ const arr=txs().map((x,i)=>({...x,_i:i})).filter(x=>(!q||(x.desc+' '+x.notes+' '+x.cat).toLowerCase().includes(q))&&(!c||x.cat===c)&&(!month||monthKey(x.date)===month));
+ arr.sort((a,b)=>{if(sort==='date-asc')return a.date.localeCompare(b.date);if(sort==='amount-desc')return b.amount-a.amount||b.date.localeCompare(a.date);if(sort==='amount-asc')return a.amount-b.amount||b.date.localeCompare(a.date);if(sort==='desc-asc')return a.desc.localeCompare(b.desc);if(sort==='desc-desc')return b.desc.localeCompare(a.desc);if(sort==='cat-asc')return a.cat.localeCompare(b.cat)||b.date.localeCompare(a.date);return b.date.localeCompare(a.date)});
+ const pages=Math.max(1,Math.ceil(arr.length/txPageSize));txPage=Math.min(Math.max(1,txPage),pages);const start=(txPage-1)*txPageSize,shown=arr.slice(start,start+txPageSize);
+ document.getElementById('txBody').innerHTML=shown.map(x=>'<tr><td>'+esc(x.date)+'</td><td><b>'+esc(x.desc)+'</b></td><td><span class="pill">'+esc(x.cat)+'</span></td><td class="right"><b>'+money(x.amount)+'</b></td><td>'+esc(x.notes)+'</td><td class="right"><button class="delete-btn tx-delete" data-i="'+x._i+'" title="Delete transaction" type="button">×</button></td></tr>').join('')||'<tr><td colspan="6"><div class="empty">No transactions match your filters.</div></td></tr>';
+ document.getElementById('txCount').textContent=arr.length+' of '+txs().length+' transactions';document.getElementById('txFilterSummary').textContent=(q||c||month)?'Filtered transaction results':'All recorded transactions';
+ document.getElementById('txPageRange').textContent=arr.length?'Showing '+(start+1)+'–'+Math.min(start+txPageSize,arr.length)+' of '+arr.length:'Showing 0–0 of 0';document.getElementById('txPageLabel').textContent='Page '+txPage+' of '+pages;document.getElementById('txPrevPage').disabled=txPage<=1;document.getElementById('txNextPage').disabled=txPage>=pages;
+ document.querySelectorAll('.tx-delete').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!confirm('Delete this transaction?'))return;state.transactions.splice(i,1);state.monthly.forEach(syncMonthActuals);save();renderTx();renderBudget();renderDashboard()});
+}
 function plannerMsg(text,error=false){const el=document.getElementById('plannerMessage');if(!el)return;el.textContent=text||'';el.classList.toggle('error',!!error)}
 function renderBudget(){
  const sel=document.getElementById('budgetMonth');if(!sel)return;

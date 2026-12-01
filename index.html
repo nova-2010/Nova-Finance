@@ -439,6 +439,16 @@ body.dark .planner-total{background:var(--surface);border-color:var(--line)}
 @media(max-width:760px){.planner-card{padding:16px!important}.planner-card .goal-row{grid-template-columns:1fr}.goal-contribution-row{grid-template-columns:1fr 1fr}.goal-contribution-row label:first-child,.goal-contribution-row label:nth-child(3){grid-column:1/-1}.goal-editor-grid{grid-template-columns:1fr}.flow-controls{justify-content:flex-start}.tx-pagination{align-items:flex-start;flex-direction:column}}
 @media(max-width:460px){.goal-contribution-row{grid-template-columns:1fr}.goal-contribution-row label{grid-column:auto!important}}
 
+
+.income-row{display:grid;grid-template-columns:minmax(150px,1fr) minmax(130px,.8fr) minmax(180px,1.2fr) 40px;gap:12px;align-items:end;padding:14px;margin:10px 0;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+.income-row label{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:700;color:var(--muted)}
+.income-row input,.income-row select{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:10px;background:var(--panel);color:var(--ink);font-size:14px}
+.recent-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.recent-row>div{min-width:0;overflow-wrap:anywhere}
+.direction-lead{font-size:14px;line-height:1.7}
+@media(max-width:760px){.income-row{grid-template-columns:1fr 1fr}.income-row label:nth-child(3){grid-column:1/-1}}
+@media(max-width:460px){.income-row{grid-template-columns:1fr}.income-row label:nth-child(3){grid-column:auto}}
+
 </style>
 </head>
 <body class="dark">
@@ -704,7 +714,7 @@ function getGoalCatalog(){
  state.monthly.forEach(m=>{if(m.goalName&&m.goalName!=='Custom Goal')names.add(m.goalName);if(m.customGoalName)names.add(m.customGoalName)});
  saved.forEach(g=>{if(g.name)names.add(g.name);(g.aliases||[]).forEach(n=>names.add(n))});
  const out=[];
- [...names].forEach(name=>{const id=goalSlug(name),g=saved.find(x=>x.id===id||(x.aliases||[]).includes(name));if(g&&out.some(x=>x.id===g.id))return;const display=g?.name||name,target=Object.prototype.hasOwnProperty.call(g||{},'target')?g.target:(state.goalTargets?.[display]??state.goalTargets?.[name]??0);out.push({id:g?.id||id,name:display,target:+target||0,aliases:[...(g?.aliases||[]),...(display!==name?[name]:[])]})});
+ [...names].forEach(name=>{const id=goalSlug(name),g=saved.find(x=>x.id===id||x.name===name||(x.aliases||[]).includes(name));if(g&&out.some(x=>x.id===g.id))return;const display=g?.name||name,target=Object.prototype.hasOwnProperty.call(g||{},'target')?g.target:(state.goalTargets?.[display]??state.goalTargets?.[name]??0);out.push({id:g?.id||id,name:display,target:+target||0,aliases:[...(g?.aliases||[]),...(display!==name?[name]:[])]})});
  saved.forEach(g=>{if(g.name&&!out.some(x=>x.id===g.id))out.push({id:g.id,name:g.name,target:+g.target||0,aliases:g.aliases||[]})});
  return out;
 }

@@ -313,9 +313,99 @@ body.dark .chart-dot{filter:saturate(.85)}
  .income-row label:nth-child(3),.income-row .delete-btn{grid-column:auto}
 }
 
+
+/* Rich Routine visual system — balanced light and dark palettes */
+:root{
+ --bg:#f4f7fc;--panel:#ffffff;--surface:#f7f9fd;--surface-2:#edf2f8;
+ --ink:#182338;--muted:#63728a;--line:#e1e8f1;--line-strong:#c8d3e2;
+ --accent:#5146e5;--accent-strong:#4338ca;--accent-soft:#eef0ff;
+ --chart-1:#10b981;--chart-2:#3b82f6;--chart-3:#f59e0b;--chart-4:#8b5cf6;--chart-5:#ec4899;
+}
+body.dark{
+ --bg:#080f1d;--panel:#111c2e;--surface:#16243a;--surface-2:#1d2d46;
+ --ink:#e8eef8;--muted:#9aabc2;--line:#263750;--line-strong:#3a506c;
+ --accent:#9baaff;--accent-strong:#7e91ff;--accent-soft:#222e53;
+ --chart-1:#43d6a2;--chart-2:#69a9ff;--chart-3:#f6c56f;--chart-4:#b69aff;--chart-5:#f28bb5;
+ --shadow-sm:0 2px 12px rgba(0,0,0,.22);--shadow-md:0 10px 28px rgba(0,0,0,.28);--shadow-lg:0 20px 56px rgba(0,0,0,.48);
+}
+body{background:var(--bg);color:var(--ink);transition:background .2s ease,color .2s ease}
+body.dark .side,body.dark .top,body.dark .card,body.dark .section,body.dark .planner-card,body.dark .invest-card,body.dark .modalbox{background:var(--panel);color:var(--ink);border-color:var(--line)}
+body.dark .top{background:color-mix(in srgb,var(--bg) 90%,transparent)}
+body.dark .hero{background:linear-gradient(135deg,#102d31 0%,#17263e 55%,#1d2548 100%);border-color:#28545a;color:var(--ink)}
+body.dark .hero .big{color:#9ae8cc}
+body.dark .hero p,body.dark .delta,body.dark .planner-kicker,body.dark .allocation-note{color:var(--muted)}
+body.dark .mini div{background:#14332f;border-color:#285c51;color:#a6f0d4}
+body.dark .nav button{color:var(--muted)}
+body.dark .nav button:hover,body.dark .small-action,body.dark .income-row,body.dark .balance-box,body.dark .month-picker,body.dark .table th,body.dark .periods,body.dark .bar{background:var(--surface);color:var(--ink);border-color:var(--line)}
+body.dark .nav button.active{background:var(--accent-soft);color:#cbd4ff}
+body.dark .btn,body.dark .filters select,body.dark .filters input,body.dark .month-picker select,body.dark .month-picker input,body.dark .income-row input,body.dark .income-row select,body.dark .goal-row input,body.dark .goal-row select,body.dark .form input,body.dark .form select,body.dark input:not([type=checkbox]):not([type=radio]),body.dark select,body.dark textarea{background:#0c1728;color:var(--ink);border-color:var(--line-strong)}
+body.dark .btn:hover,body.dark .small-action:hover{background:var(--surface-2);border-color:#526985}
+body.dark .btn.primary{background:#5967e8;color:#fff;border-color:#5967e8}
+body.dark .btn.primary:hover{background:#6977f4}
+body.dark .periods button.active{background:#2b3a59;color:#fff}
+body.dark .table td{border-color:var(--line);color:var(--ink)}
+body.dark .row-over{background:#321f2d}body.dark .row-watch{background:#332b1d}
+body.dark .pill{background:#24344d;color:#c6d4e8}
+body.dark .pill.green,body.dark .alarm.ok{background:#143b32;color:#76e0b6}
+body.dark .pill.red,body.dark .alarm.over{background:#43232f;color:#ff9bad}
+body.dark .alarm.watch{background:#44351c;color:#f8d18a}
+body.dark .notice{background:#122b40;border-color:#28516c;color:#b4e2ff}
+body.dark .delete-btn{background:#43232f;color:#ff9bad}
+body.dark .goal-progress{background:#263750}
+body.dark .goal-progress i{background:linear-gradient(90deg,#34d399,#65d6c4)}
+body.dark .util-meter{background:#263750}
+body.dark .theme-toggle{border-color:#52648a;color:#dce5ff;background:#1a2942}
+body.dark .planner-message{color:#76e0b6}
+body.dark .planner-message.error{color:#ff9bad}
+.theme-toggle{min-width:112px;justify-content:center;font-weight:700}
+.month-picker{gap:9px;align-items:end;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.month-field{display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.month-field select,.month-field input{min-width:145px}
+.month-nav{width:38px;min-width:38px;padding:7px;justify-content:center;font-size:20px}
+.month-nav:disabled{opacity:.35;cursor:not-allowed}
+.tx-toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;width:100%}
+.tx-toolbar input,.tx-toolbar select{min-width:130px}
+.tx-toolbar #searchTx{flex:1;min-width:180px}
+.tx-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;color:var(--muted);font-size:12px}
+.tx-clear{white-space:nowrap}
+.planner-visuals{margin-top:18px;align-items:stretch}
+.planner-visuals .section{min-width:0}
+.planner-visuals .section:last-child{grid-column:1/-1}
+.planner-visuals .chartwrap{height:250px;min-height:220px}
+.planner-visuals .pie-wrap{display:grid;grid-template-columns:minmax(150px,220px) 1fr;align-items:center;gap:20px;min-height:230px}
+.pie-legend{display:grid;gap:10px}
+.pie-legend-row{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:12px;color:var(--muted)}
+.pie-legend-row span:first-child{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.pie-swatch{width:10px;height:10px;border-radius:3px;display:inline-block;flex:0 0 10px}
+.goal-history{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.goal-history summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--accent);list-style:none}
+.goal-history summary::-webkit-details-marker{display:none}
+.goal-history-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:12px}
+.goal-remaining{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;color:var(--muted)}
+.goal-remaining strong{color:var(--ink)}
+@media(max-width:760px){
+ .month-picker{width:100%;display:grid;grid-template-columns:38px minmax(0,1fr) 38px}
+ .month-field{min-width:0}
+ .month-field select,.month-field input{min-width:0;width:100%}
+ .month-picker .month-field:nth-of-type(2){grid-column:1/-1}
+ .month-picker #newMonthBtn,.month-picker #saveMonthBtn,.month-picker #deleteMonthBtn{width:100%;justify-content:center}
+ .tx-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tx-toolbar #searchTx{grid-column:1/-1;min-width:0}
+ .tx-toolbar select,.tx-toolbar input{width:100%;min-width:0}
+ .planner-visuals .section:last-child{grid-column:auto}
+ .planner-visuals .pie-wrap{grid-template-columns:1fr;justify-items:center}
+ .planner-visuals .pie-legend{width:100%}
+}
+@media(max-width:480px){
+ .tx-toolbar{grid-template-columns:1fr}
+ .tx-toolbar #searchTx{grid-column:auto}
+ .month-picker{grid-template-columns:34px minmax(0,1fr) 34px;padding:9px}
+ .month-nav{width:34px;min-width:34px}
+}
+
 </style>
 </head>
-<body>
+<body class="dark">
 <div class="app">
 <aside class="side">
   <div class="brand">THE RICH ROUTINE<small>Smart Money Planner</small></div>
@@ -367,10 +457,10 @@ body.dark .chart-dot{filter:saturate(.85)}
 </section>
 
 <section id="transactions" class="hidden">
- <div class="section"><div class="section-head"><h2>Transactions</h2><div class="filters"><input id="searchTx" placeholder="Search"><select id="catTx"><option value="">All categories</option><option>Essentials</option><option>Lifestyle</option><option>Investments</option><option>Debt / Savings</option><option>Donation</option><option>Goals</option><option>Income</option><option>Transfer</option></select></div></div><div style="overflow:auto"><table class="table"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="right">Amount</th><th>Notes</th><th></th></tr></thead><tbody id="txBody"></tbody></table></div></div>
+ <div class="section"><div class="section-head"><div><h2>Transactions</h2><div class="eyebrow">Search, filter and sort your recorded activity</div></div><span class="pill" id="txCount">0 transactions</span></div><div class="tx-toolbar"><input id="searchTx" placeholder="Search description, notes or category" aria-label="Search transactions"><select id="catTx" aria-label="Filter by category"><option value="">All categories</option><option>Essentials</option><option>Lifestyle</option><option>Investments</option><option>Debt / Savings</option><option>Donation</option><option>Goals</option><option>Income</option><option>Transfer</option></select><input id="monthTx" type="month" aria-label="Filter by month"><select id="sortTx" aria-label="Sort transactions"><option value="date-desc">Date · Newest first</option><option value="date-asc">Date · Oldest first</option><option value="amount-desc">Amount · High to low</option><option value="amount-asc">Amount · Low to high</option><option value="desc-asc">Description · A to Z</option><option value="desc-desc">Description · Z to A</option><option value="cat-asc">Category · A to Z</option></select><button class="btn tx-clear" id="clearTxFilters" type="button">Clear filters</button></div><div class="tx-meta"><span id="txFilterSummary">All recorded transactions</span><span>Amounts shown in INR</span></div><div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="right">Amount</th><th>Notes</th><th></th></tr></thead><tbody id="txBody"></tbody></table></div></div>
 </section>
 
-<section id="budget" class="hidden"><div class="hero"><div><div class="eyebrow">MAIN BUDGET ENGINE</div><h2 style="font-size:22px;margin-top:4px;">Monthly Planner</h2><p>Set up the month once. Add salary and every other income source, record Family/Parents and specific goal money, then let the remaining income drive the monthly budget.</p></div><div class="month-picker"><select id="budgetMonth"></select><input id="newMonthInput" type="month"><button class="btn primary" id="newMonthBtn" type="button">+ New month</button><button class="btn" id="saveMonthBtn" type="button">Save month</button><button class="btn" id="deleteMonthBtn" type="button">Delete month</button></div></div><div id="plannerMessage" class="planner-message" role="status" aria-live="polite"></div><br><div class="notice"><b>Editable every month:</b> choose an existing month or create a new month, then enter income, Family/Parents, goal money and allocation percentages. This page is the <b>source of truth for monthly budget allocation</b>. Income can be added on the 1st and again mid-month. Every change recalculates the remaining budget and the Budget vs Actual status.</div><div class="planner-grid"><div class="planner-card"><div class="planner-head"><div><h3>🔷 1. Income Sources</h3><div class="planner-kicker">Select a source, enter the INR amount and add an optional note. Add another row whenever a new income source arrives.</div></div><button class="small-action" id="addIncomeRow" type="button">+ Add income</button></div><div id="incomeRows" style="margin-top:12px"></div><div class="planner-total"><span>Total Income</span><strong id="setupIncomeTotal">₹0</strong></div></div><div class="planner-card"><div class="planner-head"><div><h3>🏠 2. Fixed Expense + Goal Money</h3><div class="planner-kicker">Home/Family and specific goal money are committed first. Only the remainder is allocated to monthly categories.</div></div></div><div class="goal-row" style="border-bottom:0"><label>Home / Family (Fixed Spend)<input id="homeInput" type="number" min="0" step="1" placeholder="0"></label><label>Goal Contribution This Month<input id="goalInput" type="number" min="0" step="1" placeholder="0"></label><label>Goal Category<select id="goalCategoryInput"><option>MacBook Air M5</option><option>Bike</option><option>Travel</option><option>Education</option><option>Business</option><option>Investment</option><option>Debt Clearance</option><option>Custom Goal</option></select></label><div></div></div><div id="customGoalFields" class="goal-row" style="display:none;border-bottom:0"><label>Custom Goal Name<input id="customGoalNameInput" placeholder="e.g. Wedding, Camera, Home Down Payment"></label><label>Goal Target Amount (₹)<input id="customGoalTargetInput" type="number" min="0" step="1" placeholder="Optional"></label><div></div><div></div></div><label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;margin-top:12px">Goal Notes<input id="goalNotesInput" placeholder="e.g. planned purchase / target reason" style="width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:8px 10px"></label><div class="planner-balance"><div class="balance-box"><span class="eyebrow">Total income</span><strong id="plannerIncome">₹0</strong></div><div class="balance-box"><span class="eyebrow">Family + goals</span><strong id="plannerCommitted">₹0</strong></div><div class="balance-box"><span class="eyebrow">Remaining for budget</span><strong id="remainingIncome">₹0</strong></div></div><div class="allocation-note">Formula: Total Income − Home/Family − Specific Goal = Remaining Income for budget allocation.</div></div><div class="planner-card"><div class="planner-head"><div><h3>💸 3. Budget Allocation from Remaining Income</h3><div class="planner-kicker">Edit the percentage allocation. Budgeted ₹ is calculated automatically from the remaining income. Actual spending comes directly from transactions.</div></div><div style="display:flex;gap:8px;align-items:center"><button class="small-action" id="resetAllocBtn" type="button">Reset 14/10/59/15/2</button><span class="pill green" id="allocationTotal">100%</span></div></div><div style="overflow:auto;margin-top:12px"><table class="table setup-table"><thead><tr><th>Category</th><th>% Allocation</th><th>Budgeted ₹</th><th>Spent Amount</th><th>Spent On</th></tr></thead><tbody id="allocationBody"></tbody><tfoot><tr><th>TOTAL</th><th id="allocPctFoot">100%</th><th id="allocBudgetFoot">₹0</th><th id="allocSpentFoot">₹0</th><th></th></tr></table></div><div class="allocation-note">Default allocation: Essentials 14% · Lifestyle 10% · Investments 59% · Debt/Savings 15% · Donation 2%.</div></div><div class="planner-card"><div class="planner-head"><div><h3>📊 4. Budget vs Actual Summary</h3><div class="planner-kicker">Green = within plan · Amber = nearing limit · Red = overspent.</div></div><span class="pill green" id="budgetHealthPill">On track</span></div><div style="overflow:auto;margin-top:12px"><table class="table"><thead><tr><th>Category</th><th>Budgeted ₹</th><th>Actual Spent ₹ (auto)</th><th>Remaining ₹</th><th>Status</th></tr></thead><tbody id="summaryBody"></tbody><tfoot><tr><th>TOTAL</th><th id="sumBudget">₹0</th><th id="sumActual">₹0</th><th id="sumRemain">₹0</th><th id="sumStatus"></th></tr></tfoot></table></div></div></div></section>
+<section id="budget" class="hidden"><div class="hero"><div><div class="eyebrow">MAIN BUDGET ENGINE</div><h2 style="font-size:22px;margin-top:4px;">Monthly Planner</h2><p>Set up the month once. Add salary and every other income source, record Family/Parents and specific goal money, then let the remaining income drive the monthly budget.</p></div><div class="month-picker"><button class="btn month-nav" id="prevMonthBtn" type="button" aria-label="Previous month">‹</button><label class="month-field">Selected month<select id="budgetMonth" aria-label="Selected month"></select></label><button class="btn month-nav" id="nextMonthBtn" type="button" aria-label="Next month">›</button><label class="month-field">Create month<input id="newMonthInput" type="month" aria-label="New month"></label><button class="btn primary" id="newMonthBtn" type="button">+ New month</button><button class="btn" id="saveMonthBtn" type="button">Save month</button><button class="btn" id="deleteMonthBtn" type="button">Delete month</button></div></div><div id="plannerMessage" class="planner-message" role="status" aria-live="polite"></div><br><div class="notice"><b>Editable every month:</b> choose an existing month or create a new month, then enter income, Family/Parents, goal money and allocation percentages. This page is the <b>source of truth for monthly budget allocation</b>. Income can be added on the 1st and again mid-month. Every change recalculates the remaining budget and the Budget vs Actual status.</div><div class="planner-grid"><div class="planner-card"><div class="planner-head"><div><h3>🔷 1. Income Sources</h3><div class="planner-kicker">Select a source, enter the INR amount and add an optional note. Add another row whenever a new income source arrives.</div></div><button class="small-action" id="addIncomeRow" type="button">+ Add income</button></div><div id="incomeRows" style="margin-top:12px"></div><div class="planner-total"><span>Total Income</span><strong id="setupIncomeTotal">₹0</strong></div></div><div class="planner-card"><div class="planner-head"><div><h3>🏠 2. Fixed Expense + Goal Money</h3><div class="planner-kicker">Home/Family and specific goal money are committed first. Only the remainder is allocated to monthly categories.</div></div></div><div class="goal-row" style="border-bottom:0"><label>Home / Family (Fixed Spend)<input id="homeInput" type="number" min="0" step="1" placeholder="0"></label><label>Goal Contribution This Month<input id="goalInput" type="number" min="0" step="1" placeholder="0"></label><label>Goal Category<select id="goalCategoryInput"><option>MacBook Air M5</option><option>Bike</option><option>Travel</option><option>Education</option><option>Business</option><option>Investment</option><option>Debt Clearance</option><option>Custom Goal</option></select></label><div></div></div><div id="customGoalFields" class="goal-row" style="display:none;border-bottom:0"><label>Custom Goal Name<input id="customGoalNameInput" placeholder="e.g. Wedding, Camera, Home Down Payment"></label><label>Goal Target Amount (₹)<input id="customGoalTargetInput" type="number" min="0" step="1" placeholder="Optional"></label><div></div><div></div></div><label style="display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;margin-top:12px">Goal Notes<input id="goalNotesInput" placeholder="e.g. planned purchase / target reason" style="width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:8px 10px"></label><div class="planner-balance"><div class="balance-box"><span class="eyebrow">Total income</span><strong id="plannerIncome">₹0</strong></div><div class="balance-box"><span class="eyebrow">Family + goals</span><strong id="plannerCommitted">₹0</strong></div><div class="balance-box"><span class="eyebrow">Remaining for budget</span><strong id="remainingIncome">₹0</strong></div></div><div class="allocation-note">Formula: Total Income − Home/Family − Specific Goal = Remaining Income for budget allocation.</div></div><div class="planner-card"><div class="planner-head"><div><h3>💸 3. Budget Allocation from Remaining Income</h3><div class="planner-kicker">Edit the percentage allocation. Budgeted ₹ is calculated automatically from the remaining income. Actual spending comes directly from transactions.</div></div><div style="display:flex;gap:8px;align-items:center"><button class="small-action" id="resetAllocBtn" type="button">Reset 14/10/59/15/2</button><span class="pill green" id="allocationTotal">100%</span></div></div><div style="overflow:auto;margin-top:12px"><table class="table setup-table"><thead><tr><th>Category</th><th>% Allocation</th><th>Budgeted ₹</th><th>Spent Amount</th><th>Spent On</th></tr></thead><tbody id="allocationBody"></tbody><tfoot><tr><th>TOTAL</th><th id="allocPctFoot">100%</th><th id="allocBudgetFoot">₹0</th><th id="allocSpentFoot">₹0</th><th></th></tr></table></div><div class="allocation-note">Default allocation: Essentials 14% · Lifestyle 10% · Investments 59% · Debt/Savings 15% · Donation 2%.</div></div><div class="planner-card"><div class="planner-head"><div><h3>📊 4. Budget vs Actual Summary</h3><div class="planner-kicker">Green = within plan · Amber = nearing limit · Red = overspent.</div></div><span class="pill green" id="budgetHealthPill">On track</span></div><div style="overflow:auto;margin-top:12px"><table class="table"><thead><tr><th>Category</th><th>Budgeted ₹</th><th>Actual Spent ₹ (auto)</th><th>Remaining ₹</th><th>Status</th></tr></thead><tbody id="summaryBody"></tbody><tfoot><tr><th>TOTAL</th><th id="sumBudget">₹0</th><th id="sumActual">₹0</th><th id="sumRemain">₹0</th><th id="sumStatus"></th></tr></tfoot></table></div></div></div><div class="grid two planner-visuals"><div class="section"><div class="section-head"><div><h2>Budget Allocation</h2><div class="eyebrow">Planned amount by category · selected month</div></div></div><div class="chartwrap"><canvas id="plannerAllocationChart" aria-label="Budget allocation column chart"></canvas></div></div><div class="section"><div class="section-head"><div><h2>Budget vs Actual</h2><div class="eyebrow">Compare plan with recorded spending</div></div></div><div class="chart-legend"><span><i class="chart-dot" style="background:var(--chart-2)"></i>Budget</span><span><i class="chart-dot" style="background:var(--chart-3)"></i>Actual</span></div><div class="chartwrap"><canvas id="plannerVsActualChart" aria-label="Budget versus actual grouped column chart"></canvas></div></div><div class="section"><div class="section-head"><div><h2>Actual Spending Mix</h2><div class="eyebrow">Category share · selected month</div></div></div><div class="pie-wrap"><div class="chartwrap"><canvas id="plannerPieChart" aria-label="Actual spending doughnut chart"></canvas></div><div id="plannerPieLegend" class="pie-legend"></div></div></div></div></section>
 
 <section id="goals" class="hidden"><div class="section"><div class="section-head"><div><h2>Goals</h2><div class="eyebrow">Your overall goal tracker</div></div><span class="pill green">Linked to Monthly Planner</span></div><p class="delta">Every goal contribution entered in Monthly Planner is grouped here by goal. Completed goals can be marked complete and then disappear from the active dashboard view while remaining in history.</p><div id="goalsGrid" class="grid three" style="margin-top:16px"></div></div><br><div class="section"><div class="section-head"><div><h2>Goal Tracking Logic</h2><div class="eyebrow">One connected flow</div></div></div><div class="grid three"><div><div class="eyebrow">1 · Planned</div><div class="metric" style="font-size:20px">Goal contribution</div><p class="delta">Set the amount for the selected month.</p></div><div><div class="eyebrow">2 · Accumulated</div><div class="metric" style="font-size:20px">Overall progress</div><p class="delta">Monthly contributions are added to the goal's running balance.</p></div><div><div class="eyebrow">3 · Achieved</div><div class="metric" style="font-size:20px">Goal completed ✓</div><p class="delta">Completed goals remain in history rather than cluttering the active dashboard.</p></div></div></div></section>
 
@@ -434,6 +524,7 @@ state.monthly.forEach(m=>{
 state.macbookGoal={name:'MacBook Air M5',target:145000,saved:76500,remaining:68500,status:'In Progress'};
 state.savings={actual:0,note:'General cash savings currently ₹0; MacBook goal balance is tracked separately.'};
 state.goalTargets=state.goalTargets||{'MacBook Air M5':145000};
+if(!Object.prototype.hasOwnProperty.call(state.goalTargets,'Debt Clearance'))state.goalTargets['Debt Clearance']=3000000;
 state.goalOpeningBalances=state.goalOpeningBalances||{'MacBook Air M5':76500};
 state.completedGoals=state.completedGoals||{};
 state.transactions=state.transactions.filter(x=>!(String(x.category||'').toLowerCase()==='goals' && /mac ?air|macbook|laptop/i.test(String(x.description||'')+' '+String(x.notes||''))));
@@ -479,32 +570,61 @@ function sumCat(ms){
  const o=Object.fromEntries(cats.map(c=>[c,0])); ms.forEach(m=>cats.forEach(c=>o[c]+=+(m.cat[c]||0))); return o;
 }
 function drawCanvas(canvas, labels, series, opts={}){
- const dpr=devicePixelRatio||1, r=canvas.getBoundingClientRect(); if(!r.width||!r.height)return;
+ if(!canvas)return;
+ const dpr=window.devicePixelRatio||1,r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
  canvas.width=r.width*dpr;canvas.height=r.height*dpr;
  const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
- const w=r.width,h=r.height; c.clearRect(0,0,w,h);
- const pad={l:52,r:18,t:22,b:48},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;
- const vals=series.flatMap(x=>x.values), max=Math.max(1,...vals)*1.14;
- c.font='11px -apple-system, system-ui'; c.textAlign='right';
+ const w=r.width,h=r.height;c.clearRect(0,0,w,h);
+ const css=getComputedStyle(document.body),token=(name,fallback)=>css.getPropertyValue(name).trim()||fallback;
+ const pad={l:54,r:14,t:20,b:48},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;
+ const vals=series.flatMap(x=>x.values),max=Math.max(1,...vals)*1.14;
+ c.font='11px -apple-system,system-ui';c.textAlign='right';
  for(let i=0;i<5;i++){
-   const y=pad.t+ph*i/4;
-   c.strokeStyle='#e2e8f0';c.lineWidth=1;c.beginPath();c.moveTo(pad.l,y);c.lineTo(w-pad.r,y);c.stroke();
-   c.fillStyle='#64748b';c.fillText(money(max*(1-i/4)),pad.l-8,y+4);
+  const y=pad.t+ph*i/4;c.strokeStyle=token('--line','#e2e8f0');c.lineWidth=1;c.beginPath();c.moveTo(pad.l,y);c.lineTo(w-pad.r,y);c.stroke();
+  c.fillStyle=token('--muted','#64748b');c.fillText(money(max*(1-i/4)),pad.l-8,y+4);
  }
- const groups=Math.max(labels.length,1), groupW=pw/groups, gap=Math.min(12,groupW*.08);
- const barW=Math.max(8,Math.min(30,(groupW-gap*(series.length+1))/Math.max(series.length,1)));
- const palette=['#059669','#e11d48','#d97706','#4f46e5','#8b5cf6'];
+ const groups=Math.max(labels.length,1),groupW=pw/groups,gap=Math.min(10,groupW*.08);
+ const barW=Math.max(5,Math.min(30,(groupW-gap*(series.length+1))/Math.max(series.length,1)));
+ const palette=[token('--chart-1','#10b981'),token('--chart-2','#3b82f6'),token('--chart-3','#f59e0b'),token('--chart-4','#8b5cf6'),token('--chart-5','#ec4899')];
  labels.forEach((lab,i)=>{
-   const center=pad.l+groupW*i+groupW/2;
-   series.forEach((ser,si)=>{
-     const v=+(ser.values[i]||0), bh=ph*(v/max), x=center-(series.length*barW+(series.length-1)*gap)/2+si*(barW+gap), y=pad.t+ph-bh;
-     c.fillStyle=palette[si%palette.length]; c.globalAlpha=si===0?.48:1;
-     c.fillRect(x,y,barW,bh); c.globalAlpha=1;
-     if(v>0 && groupW>45){c.fillStyle='#475569';c.font='10px -apple-system, system-ui';c.textAlign='center';c.fillText(money(v),x+barW/2,Math.max(pad.t+10,y-5))}
-   });
-   c.fillStyle='#64748b';c.font='11px -apple-system, system-ui';c.textAlign='center';
-   c.fillText(lab,center,h-14);
+  const center=pad.l+groupW*i+groupW/2;
+  series.forEach((ser,si)=>{
+   const v=+(ser.values[i]||0),bh=ph*(v/max),x=center-(series.length*barW+(series.length-1)*gap)/2+si*(barW+gap),y=pad.t+ph-bh;
+   c.fillStyle=palette[si%palette.length];c.globalAlpha=series.length===1?.88:1;c.fillRect(x,y,barW,bh);c.globalAlpha=1;
+   if(v>0&&groupW>62){c.fillStyle=token('--muted','#64748b');c.font='10px -apple-system,system-ui';c.textAlign='center';c.fillText(money(v),x+barW/2,Math.max(pad.t+10,y-5))}
+  });
+  c.fillStyle=token('--muted','#64748b');c.font='11px -apple-system,system-ui';c.textAlign='center';c.fillText(lab,center,h-14);
  });
+}
+function drawDonutChart(canvas,labels,values){
+ if(!canvas)return;
+ const dpr=window.devicePixelRatio||1,r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
+ canvas.width=r.width*dpr;canvas.height=r.height*dpr;
+ const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+ const w=r.width,h=r.height,cx=w/2,cy=h/2,outer=Math.min(w,h)*.43,inner=outer*.64;
+ const css=getComputedStyle(document.body),token=(name,fallback)=>css.getPropertyValue(name).trim()||fallback;
+ const palette=['--chart-1','--chart-2','--chart-3','--chart-4','--chart-5'].map((x,i)=>token(x,['#10b981','#3b82f6','#f59e0b','#8b5cf6','#ec4899'][i]));
+ const total=values.reduce((a,b)=>a+(+b||0),0);
+ if(total<=0){c.beginPath();c.arc(cx,cy,outer,0,Math.PI*2);c.strokeStyle=token('--line','#e2e8f0');c.lineWidth=outer-inner;c.stroke();}
+ else{
+  let angle=-Math.PI/2;
+  values.forEach((v,i)=>{if(v<=0)return;const end=angle+(v/total)*Math.PI*2;c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,outer,angle,end);c.closePath();c.fillStyle=palette[i%palette.length];c.fill();angle=end;});
+  c.beginPath();c.arc(cx,cy,inner,0,Math.PI*2);c.fillStyle=token('--panel','#fff');c.fill();
+ }
+ c.fillStyle=token('--ink','#172033');c.font='700 15px -apple-system,system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(money(total),cx,cy-5);
+ c.fillStyle=token('--muted','#64748b');c.font='11px -apple-system,system-ui';c.fillText('Actual spend',cx,cy+14);
+}
+function drawPlannerCharts(k){
+ const m=state.monthly.find(x=>x.key===k);if(!m)return;
+ const labels=budgetCats.map(c=>c.replace('Debt / Savings','Debt/Sav.'));
+ const budget=budgetCats.map(c=>allocationFor(m,c)),actual=budgetCats.map(c=>categoryActual(m,c));
+ drawCanvas(document.getElementById('plannerAllocationChart'),labels,[{name:'Budget',values:budget}]);
+ drawCanvas(document.getElementById('plannerVsActualChart'),labels,[{name:'Budget',values:budget},{name:'Actual',values:actual}]);
+ drawDonutChart(document.getElementById('plannerPieChart'),labels,actual);
+ const colors=['--chart-1','--chart-2','--chart-3','--chart-4','--chart-5'];
+ const css=getComputedStyle(document.body),token=(name,fallback)=>css.getPropertyValue(name).trim()||fallback;
+ const total=actual.reduce((a,b)=>a+b,0);
+ document.getElementById('plannerPieLegend').innerHTML=budgetCats.map((name,i)=>'<div class="pie-legend-row"><span><i class="pie-swatch" style="background:'+token(colors[i],'#888')+'"></i>'+esc(name)+'</span><b>'+money(actual[i])+'</b></div>').join('')+(total===0?'<p class="chart-note">No spending recorded for this month yet.</p>':'');
 }
 function drawSpendChart(ms){ms.forEach(syncMonthActuals);
  const labels=budgetCats.map(c=>c.replace('Debt / Savings','Debt/Savings'));
@@ -527,19 +647,21 @@ function drawFlowChart(ms){
  drawCanvas(document.getElementById('flowChart'),labels,[{name:'Income',values:ms.map(m=>m.income)},{name:'Outflow',values:ms.map(m=>m.home+Object.values(m.cat||{}).reduce((a,b)=>a+(+b||0),0))}]);
 }
 function renderGoals(){
- const names=new Set(['MacBook Air M5']);
+ const names=new Set(['MacBook Air M5','Debt Clearance']);
  state.monthly.forEach(m=>{if(m.goalName&&m.goalName!=='Custom Goal')names.add(m.goalName);if(m.customGoalName)names.add(m.customGoalName)});
  const cards=[...names].map(name=>{
-   const contributions=state.monthly.filter(m=>m.goalName===name||m.customGoalName===name).reduce((a,m)=>a+(+m.goal||0),0);
-   const opening=+(state.goalOpeningBalances[name]||0);
-   const saved=opening+contributions;
-   const target=+(state.goalTargets[name]||0);
-   const complete=!!state.completedGoals[name] || (target>0&&saved>=target);
-   const pct=target?Math.min(100,saved/target*100):0;
-   return `<div class="card" style="padding:18px;opacity:${complete?.72:1}"><div class="section-head" style="margin-bottom:10px"><div><div class="eyebrow">Goal</div><h3 style="margin:4px 0 0">${esc(name)}</h3></div><span class="pill ${complete?'green':''}">${complete?'Achieved':'Active'}</span></div><div class="metric">${money(saved)}</div><div class="delta">${target?`${money(target)} target · ${pct.toFixed(1)}% complete`:'Target not set yet'}</div>${target?`<div class="goal-progress" style="margin-top:12px"><i style="width:${pct}%"></i></div>`:''}<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><label style="flex:1;min-width:120px;font-size:10px;color:var(--muted);text-transform:uppercase">Target ₹<input class="goal-target-edit" data-goal="${esc(name)}" type="number" min="0" step="1" value="${target||''}" placeholder="Set target" style="width:100%;margin-top:5px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)"></label><button class="small-action goal-complete-btn" data-goal="${esc(name)}" type="button">${complete?'Mark active':'Mark complete'}</button></div><div class="delta" style="margin-top:10px">Monthly contributions are linked automatically from Monthly Planner.</div></div>`;
+  const related=state.monthly.filter(m=>m.goalName===name||m.customGoalName===name);
+  const contributions=related.reduce((a,m)=>a+(+m.goal||0),0);
+  const opening=+(state.goalOpeningBalances[name]||0),saved=opening+contributions,target=+(state.goalTargets[name]||0);
+  const remaining=target>0?Math.max(0,target-saved):null,complete=!!state.completedGoals[name]||(target>0&&saved>=target),pct=target?Math.min(100,saved/target*100):0;
+  const history=related.filter(m=>(+m.goal||0)>0).sort((a,b)=>b.key.localeCompare(a.key));
+  const balanceLabel=name==='Debt Clearance'?'Funds earmarked':'Goal balance';
+  const historyHtml=history.length?'<details class="goal-history"><summary>Contribution history · '+history.length+' month(s)</summary>'+history.map(m=>'<div class="goal-history-row"><span>'+esc(m.label||m.key)+'</span><b>'+money(m.goal)+'</b></div>').join('')+'</details>':'<div class="delta" style="margin-top:12px">No monthly contributions recorded yet.</div>';
+  const debtNote=name==='Debt Clearance'?'<p class="chart-note">This tracks money earmarked for debt clearance, not confirmed principal repaid. Record actual repayments separately under Debt / Savings to avoid double-counting.</p>':'';
+  return '<div class="card goal-card" style="padding:18px;opacity:'+(complete?'.78':'1')+'"><div class="section-head" style="margin-bottom:10px"><div><div class="eyebrow">Goal tracker</div><h3 style="margin:4px 0 0">'+esc(name)+'</h3></div><span class="pill '+(complete?'green':'')+'">'+(complete?'Achieved':'Active')+'</span></div><div class="eyebrow">'+balanceLabel+'</div><div class="metric">'+money(saved)+'</div><div class="delta">'+(target?money(target)+' target · '+pct.toFixed(1)+'% complete':'Target not set yet')+'</div>'+(target?'<div class="goal-progress" style="margin-top:12px"><i style="width:'+pct+'%"></i></div><div class="goal-remaining"><span>Remaining to target</span><strong>'+money(remaining)+'</strong></div>':'')+'<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><label style="flex:1;min-width:120px;font-size:10px;color:var(--muted);text-transform:uppercase">Target ₹<input class="goal-target-edit" data-goal="'+esc(name)+'" type="number" min="0" step="1" value="'+(target||'')+'" placeholder="Set target" style="width:100%;margin-top:5px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)"></label><button class="small-action goal-complete-btn" data-goal="'+esc(name)+'" type="button">'+(complete?'Mark active':'Mark complete')+'</button></div>'+historyHtml+debtNote+'</div>';
  }).join('');
  document.getElementById('goalsGrid').innerHTML=cards||'<div class="empty">No goals yet. Add one from Monthly Planner.</div>';
- document.querySelectorAll('.goal-target-edit').forEach(inp=>inp.onchange=()=>{const name=inp.dataset.goal;state.goalTargets[name]=+inp.value||0;save();renderGoals()});
+ document.querySelectorAll('.goal-target-edit').forEach(inp=>inp.onchange=()=>{const name=inp.dataset.goal;state.goalTargets[name]=Math.max(0,+inp.value||0);save();renderGoals()});
  document.querySelectorAll('.goal-complete-btn').forEach(btn=>btn.onclick=()=>{const name=btn.dataset.goal;state.completedGoals[name]=!state.completedGoals[name];save();renderGoals();renderDashboard()});
 }
 function renderDashboard(){
@@ -557,13 +679,43 @@ function renderDashboard(){
  document.getElementById('direction').innerHTML=`<p style="font-size:13.5px"><b>${last?.label||'Current period'}</b> has ${money(last?.cat['Investments']||0)} tracked as investments and ${money(last?.cat['Debt / Savings']||0)} toward savings/debt.</p><p class="delta" style="margin-top:10px">This dashboard separates wealth-building flows from lifestyle spending, so your financial picture isn't reduced to one “expense” number.</p>`;
 }
 function renderTx(){
- const q=(document.getElementById('searchTx')?.value||'').toLowerCase(),c=document.getElementById('catTx')?.value||'';
- const arr=txs().map((x,i)=>({...x,_i:i})).filter(x=>(!q||`${x.desc} ${x.notes} ${x.cat}`.toLowerCase().includes(q))&&(!c||x.cat===c)).sort((a,b)=>b.date.localeCompare(a.date));
- document.getElementById('txBody').innerHTML=arr.map(x=>`<tr><td>${x.date}</td><td><b>${esc(x.desc)}</b></td><td><span class="pill">${esc(x.cat)}</span></td><td class="right"><b>${money(x.amount)}</b></td><td>${esc(x.notes)}</td><td class="right"><button class="delete-btn tx-delete" data-i="${x._i}" title="Delete transaction" type="button">×</button></td></tr>`).join('')||`<tr><td colspan="6"><div class="empty">No transactions match your filters.</div></td></tr>`;
- document.querySelectorAll('.tx-delete').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!confirm('Delete this transaction?'))return;state.transactions.splice(i,1);state.monthly.forEach(syncMonthActuals);save();renderTx();renderBudget();renderDashboard();renderInvestments()});
+ const q=(document.getElementById('searchTx')?.value||'').trim().toLowerCase();
+ const c=document.getElementById('catTx')?.value||'',month=document.getElementById('monthTx')?.value||'';
+ const sort=document.getElementById('sortTx')?.value||'date-desc';
+ const arr=txs().map((x,i)=>({...x,_i:i})).filter(x=>(!q||(x.desc+' '+x.notes+' '+x.cat).toLowerCase().includes(q))&&(!c||x.cat===c)&&(!month||monthKey(x.date)===month));
+ arr.sort((a,b)=>{
+  if(sort==='date-asc')return a.date.localeCompare(b.date);
+  if(sort==='amount-desc')return b.amount-a.amount||b.date.localeCompare(a.date);
+  if(sort==='amount-asc')return a.amount-b.amount||b.date.localeCompare(a.date);
+  if(sort==='desc-asc')return a.desc.localeCompare(b.desc);
+  if(sort==='desc-desc')return b.desc.localeCompare(a.desc);
+  if(sort==='cat-asc')return a.cat.localeCompare(b.cat)||b.date.localeCompare(a.date);
+  return b.date.localeCompare(a.date);
+ });
+ document.getElementById('txBody').innerHTML=arr.map(x=>'<tr><td>'+esc(x.date)+'</td><td><b>'+esc(x.desc)+'</b></td><td><span class="pill">'+esc(x.cat)+'</span></td><td class="right"><b>'+money(x.amount)+'</b></td><td>'+esc(x.notes)+'</td><td class="right"><button class="delete-btn tx-delete" data-i="'+x._i+'" title="Delete transaction" type="button">×</button></td></tr>').join('')||'<tr><td colspan="6"><div class="empty">No transactions match your filters.</div></td></tr>';
+ document.getElementById('txCount').textContent=arr.length+' of '+txs().length+' transactions';
+ document.getElementById('txFilterSummary').textContent=(q||c||month)?'Filtered transaction results':'All recorded transactions';
+ document.querySelectorAll('.tx-delete').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!confirm('Delete this transaction?'))return;state.transactions.splice(i,1);state.monthly.forEach(syncMonthActuals);save();renderTx();renderBudget();renderDashboard()});
 }
 function plannerMsg(text,error=false){const el=document.getElementById('plannerMessage');if(!el)return;el.textContent=text||'';el.classList.toggle('error',!!error)}
-function renderBudget(){const sel=document.getElementById('budgetMonth');if(!sel)return;const prev=sel.value;const months=[...state.monthly].sort((a,b)=>a.key.localeCompare(b.key));sel.innerHTML=months.map(m=>`<option value="${m.key}">${m.label}</option>`).join('');const chosen=months.some(m=>m.key===prev)?prev:(months.at(-1)?.key||'');sel.value=chosen;if(chosen)renderMonthlySetup(chosen);plannerMsg('')}
+function renderBudget(){
+ const sel=document.getElementById('budgetMonth');if(!sel)return;
+ const prev=sel.value,months=[...state.monthly].sort((a,b)=>a.key.localeCompare(b.key));
+ sel.innerHTML=months.map(m=>'<option value="'+m.key+'">'+esc(m.label)+'</option>').join('');
+ const chosen=months.some(m=>m.key===prev)?prev:(months.at(-1)?.key||'');sel.value=chosen;
+ const idx=months.findIndex(m=>m.key===chosen);
+ document.getElementById('prevMonthBtn').disabled=idx<=0;
+ document.getElementById('nextMonthBtn').disabled=idx<0||idx>=months.length-1;
+ if(chosen)renderMonthlySetup(chosen);plannerMsg('');
+}
+function movePlannerMonth(direction){
+ const sel=document.getElementById('budgetMonth'),months=[...state.monthly].sort((a,b)=>a.key.localeCompare(b.key));
+ const index=months.findIndex(m=>m.key===sel.value),next=months[index+direction];
+ if(!next)return;
+ sel.value=next.key;renderMonthlySetup(next.key);
+ const idx=index+direction;document.getElementById('prevMonthBtn').disabled=idx<=0;document.getElementById('nextMonthBtn').disabled=idx>=months.length-1;
+ plannerMsg('Viewing '+next.label+'.');
+}
 function readIncomeRows(){return [...document.querySelectorAll('#incomeRows .income-row')].map(row=>({source:row.querySelector('.inc-source').value,amount:+row.querySelector('.inc-amount').value||0,notes:row.querySelector('.inc-notes').value||''}))}
 function renderMonthlySetup(k){
  const m=ensureMonth(k);if(!m)return;
@@ -593,7 +745,7 @@ function renderAllocation(k){
  const valid=Math.abs(totalPct-1)<0.00001;document.getElementById('allocationTotal').className='pill '+(valid?'green':'red');
  document.getElementById('summaryBody').innerHTML=budgetCats.map(c=>{const b=allocationFor(m,c),actual=categoryActual(m,c),rem=b-actual,st=statusFor(actual,b);return `<tr class="row-${st}"><td><b>${esc(c)}</b></td><td>${money(b)}</td><td><b>${money(actual)}</b><div class="util-meter ${st}"><i style="width:${Math.min(100,b?Math.max(0,actual/b*100):0)}%"></i></div></td><td class="${rem<0?'status over':'status ok'}"><b>${money(rem)}</b></td><td class="status-cell"><span class="alarm ${st}">${st==='over'?'🚨 OVERSPENT':st==='watch'?'⚠ NEAR LIMIT':'✓ OK'}</span></td></tr>`}).join('');
  const rem=totalB-totalA,overall=statusFor(totalA,totalB);document.getElementById('sumBudget').textContent=money(totalB);document.getElementById('sumActual').textContent=money(totalA);document.getElementById('sumRemain').textContent=money(rem);document.getElementById('sumStatus').innerHTML=`<span class="alarm ${overall}">${overall==='over'?'🚨 OVERSPENT':overall==='watch'?'⚠ NEAR LIMIT':'✓ ON TRACK'}</span>`;document.getElementById('budgetHealthPill').className='pill '+(overall==='over'?'red':overall==='watch'?'':'green');document.getElementById('budgetHealthPill').textContent=overall==='over'?'Overspent':overall==='watch'?'Near limit':'On track';
- if(!valid)plannerMsg(`Allocation totals ${pctLabel}. Adjust the percentages to exactly 100% before treating the full remaining income as allocated.`,true);else plannerMsg('All allocation percentages total 100%. Edit any field and the month recalculates automatically.')
+ if(!valid)plannerMsg(`Allocation totals ${pctLabel}. Adjust the percentages to exactly 100% before treating the full remaining income as allocated.`,true);else plannerMsg('All allocation percentages total 100%. Edit any field and the month recalculates automatically.');drawPlannerCharts(k);
 }
 function categoryActual(m,c){return txs().filter(t=>monthKey(t.date)===m.key&&t.cat===c).reduce((a,t)=>a+t.amount,0)}
 function syncMonthActuals(m){m.cat=m.cat||{};budgetCats.forEach(c=>m.cat[c]=categoryActual(m,c));m.source_total=budgetCats.reduce((a,c)=>a+(m.cat[c]||0),0)}
@@ -602,7 +754,7 @@ function updatePlannerWithoutReplacingInputs(k){
  document.getElementById('setupIncomeTotal').textContent=money(m.income);document.getElementById('plannerIncome').textContent=money(m.income);document.getElementById('plannerCommitted').textContent=money((+m.home||0)+(+m.goal||0));document.getElementById('remainingIncome').textContent=money(budgetPool(m));
  const rows=[...document.querySelectorAll('#allocationBody tr')];budgetCats.forEach((c,i)=>{const row=rows[i];if(!row)return;const b=allocationFor(m,c),actual=categoryActual(m,c),st=statusFor(actual,b);row.className='row-'+st;const cells=row.children;cells[2].textContent=money(b);cells[3].textContent=money(actual);});
  const pctLabel=Math.round(totalPct*100)+'%';document.getElementById('allocationTotal').textContent=pctLabel;document.getElementById('allocPctFoot').textContent=pctLabel;document.getElementById('allocBudgetFoot').textContent=money(budgetCats.reduce((a,c)=>a+allocationFor(m,c),0));
- save();
+ save();drawPlannerCharts(k);
  if(Math.abs(totalPct-1)>0.00001)plannerMsg(`Allocation totals ${pctLabel}. Make the percentages total 100%.`,true);else plannerMsg('Saved ✓');
 }
 function bindBudgetInputs(){}
@@ -610,7 +762,10 @@ function showView(id){document.querySelectorAll('main section[id]').forEach(s=>s
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
 document.getElementById('periods').onclick=e=>{if(e.target.tagName!=='BUTTON')return;document.querySelectorAll('#periods button').forEach(b=>b.classList.remove('active'));e.target.classList.add('active');activePeriod=e.target.dataset.p;document.getElementById('customFilters').style.display=activePeriod==='custom'?'flex':'none';if(activePeriod!=='custom')renderDashboard()};
 document.getElementById('applyCustom').onclick=()=>{customFrom=document.getElementById('fromMonth').value;customTo=document.getElementById('toMonth').value;renderDashboard()};
-document.getElementById('searchTx').oninput=renderTx;document.getElementById('catTx').onchange=renderTx;
+['searchTx','catTx','monthTx','sortTx'].forEach(id=>{const el=document.getElementById(id);el.addEventListener(id==='searchTx'?'input':'change',renderTx)});
+document.getElementById('clearTxFilters').onclick=()=>{document.getElementById('searchTx').value='';document.getElementById('catTx').value='';document.getElementById('monthTx').value='';document.getElementById('sortTx').value='date-desc';renderTx()};
+document.getElementById('prevMonthBtn').onclick=()=>movePlannerMonth(-1);
+document.getElementById('nextMonthBtn').onclick=()=>movePlannerMonth(1);
 document.getElementById('budgetMonth').onchange=e=>{const k=e.target.value;if(!k){plannerMsg('Select a month first.',true);return}renderMonthlySetup(k);plannerMsg(`Editing ${monthLabel(k)}.`)};
 document.getElementById('addIncomeRow').onclick=()=>{const k=document.getElementById('budgetMonth').value;if(!k){plannerMsg('Select a month before adding income.',true);return}const m=ensureMonth(k);m.incomes=readIncomeRows();m.incomes.push({source:'Salary',amount:0,notes:''});renderMonthlySetup(k);save();plannerMsg('New income row added. Select the source and enter the amount.');setTimeout(()=>document.querySelector('#incomeRows .income-row:last-child .inc-amount')?.focus(),0)};
 document.getElementById('incomeRows').addEventListener('input',e=>{if(e.target.matches('.inc-amount,.inc-notes')){const k=document.getElementById('budgetMonth').value;if(k)updatePlannerWithoutReplacingInputs(k)}});
@@ -651,17 +806,19 @@ document.getElementById('txForm').onsubmit=e=>{
  const button=document.getElementById('themeToggle');
  function applyTheme(mode){
   document.body.classList.toggle('dark',mode==='dark');
-  if(button){button.textContent=mode==='dark'?'☀ Light mode':'☾ Dark mode';button.setAttribute('aria-label',mode==='dark'?'Switch to light theme':'Switch to dark theme');}
+  if(button){button.textContent=mode==='dark'?'☀ Switch to light':'☾ Switch to dark';button.setAttribute('aria-label',mode==='dark'?'Switch to light theme':'Switch to dark theme');button.setAttribute('aria-pressed',mode==='dark'?'true':'false');}
  }
- let mode='light';try{mode=localStorage.getItem(key)==='dark'?'dark':'light'}catch(e){}
+ let mode='dark';try{mode=localStorage.getItem(key)==='light'?'light':'dark'}catch(e){}
  applyTheme(mode);
  if(button)button.addEventListener('click',()=>{
   mode=document.body.classList.contains('dark')?'light':'dark';
   applyTheme(mode);try{localStorage.setItem(key,mode)}catch(e){}
+  renderDashboard();
+  if(!document.getElementById('budget').classList.contains('hidden'))drawPlannerCharts(document.getElementById('budgetMonth').value);
  });
 })();
 document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='the-rich-routine-data.json';a.click()};
-window.onresize=()=>{if(!document.getElementById('dashboard').classList.contains('hidden'))renderDashboard()};
+window.onresize=()=>{if(!document.getElementById('dashboard').classList.contains('hidden'))renderDashboard();if(!document.getElementById('budget').classList.contains('hidden'))drawPlannerCharts(document.getElementById('budgetMonth').value)};
 renderDashboard();
 </script>
 </body>
